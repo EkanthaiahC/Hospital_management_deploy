@@ -1,0 +1,14 @@
+@"
+.git
+.env
+.env.*
+.dev.vars
+__pycache__
+**/__pycache__
+**/*.pyc
+venv
+.venv
+env
+node_modules
+.wrangler
+"@ | Set-Content -Encoding ascii .dockerignore

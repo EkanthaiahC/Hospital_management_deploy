@@ -1,0 +1,8 @@
+{
+  "name": "hospital-management",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-01",
+  "containers": [{ "class_name": "Backend", "image": "./Dockerfile", "max_instances": 1 }],
+  "durable_objects": { "bindings": [{ "name": "BACKEND", "class_name": "Backend" }] },
+  "exports": { "Backend": { "type": "durable-object", "storage": "sqlite" } }
+}
