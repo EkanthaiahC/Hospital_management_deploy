@@ -1,8 +1,8 @@
-
+from django.conf import settings
+from django.conf.urls.static import static
 from django.contrib import admin
 from django.urls import path
 from hospital import views
-from django.contrib.auth.views import LogoutView
 
 
 # ---------------------------------------------------------------------------------
@@ -25,7 +25,7 @@ urlpatterns = [
     path('doctorsignup', views.doctor_signup_view, name='doctorsignup'),
     path('patientsignup', views.patient_signup_view, name='patientsignup'),
 
-    # ---------- LOGIN (using our custom views — fixes the redirect bug) ----------
+    # ---------- LOGIN ----------
     path('adminlogin', views.adminlogin_view, name='adminlogin'),
     path('doctorlogin', views.doctorlogin_view, name='doctorlogin'),
     path('patientlogin', views.patientlogin_view, name='patientlogin'),
@@ -109,3 +109,7 @@ urlpatterns += [
     path('searchdoctor', views.search_doctor_view, name='searchdoctor'),
     path('patient-discharge', views.patient_discharge_view, name='patient-discharge'),
 ]
+
+
+# Serves uploaded pictures during development (works only when DEBUG is True)
+urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

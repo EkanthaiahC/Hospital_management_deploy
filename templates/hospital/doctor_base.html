@@ -3,6 +3,7 @@
 <html lang="en">
 
 <head>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta charset="UTF-8">
   <title>Developer || Ekanth</title>
 
@@ -273,7 +274,7 @@
   <nav class="menu" tabindex="0">
     <div class="smartphone-menu-trigger"></div>
     <header class="avatar">
-      <img src="{% static doctor.profile_pic.url %}" alt="Profile Pic" />
+      <img src="{{ doctor.profile_pic.url }}" alt="Profile Pic" />
       <br><br>
       <h6>Doctor</h6>
       <h2>{{request.user.first_name}}</h2>
@@ -329,6 +330,7 @@
     </footer>
   </main>
   <!-- partial -->
+{% include "hospital/_responsive.html" %}
 </body>
 
 

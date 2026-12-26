@@ -1,0 +1,148 @@
+<style>
+  img { max-width: 100%; }
+
+  @media (max-width: 576px) {
+    .btnSubmit { width: 100% !important; }
+  }
+
+  @media (max-width: 768px) {
+    main .row { margin: 16px 0 !important; }
+    main .panel, main [class*="col-"].panel { margin-left: 0 !important; margin-right: 0 !important; max-width: 100%; }
+    main form[style*="margin-left"] { margin: 8px !important; }
+    main table.table { display: block; width: 100%; overflow-x: auto; white-space: nowrap; }
+    main .market-update-block { margin: 0 0 12px !important; }
+  }
+
+  .navbar .navbar-nav[style] { margin-left: auto !important; }
+
+  @media (max-width: 600px) {
+    body { padding-left: 0 !important; }
+    main { height: auto !important; min-width: 0; }
+    main .navbar { padding-left: 56px; }
+    main .navbar-brand { font-size: 16px; }
+
+    .menu {
+      width: min(240px, 80vw) !important;
+      height: 100% !important;
+      z-index: 1040 !important;
+      transform: translateX(-100%) !important;
+      transition: transform .3s ease;
+    }
+    .menu:focus, .menu:focus-within {
+      transform: translateX(0) !important;
+      box-shadow: 0 0 0 100vmax rgba(0,0,0,.6) !important;
+    }
+    .menu .avatar { padding: 1em .5em !important; }
+    .menu .avatar h2 { position: static !important; opacity: 1 !important; transform: none !important; min-width: 0 !important; background: none !important; }
+    .menu ul li { height: auto !important; padding: 1em 1em 1em 3em !important; background-position: left 15px center !important; background-size: auto 20px !important; }
+    .menu ul li span { position: static !important; opacity: 1 !important; transform: none !important; background: none !important; padding: 0 !important; }
+    .menu ul li span::before { display: none; }
+
+    .menu .smartphone-menu-trigger {
+      display: block !important;
+      position: absolute;
+      top: 6px;
+      left: 100%;
+      width: 44px !important;
+      height: 44px !important;
+      margin-left: 6px;
+      background: #5bc995;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+    .menu .smartphone-menu-trigger::before {
+      content: "";
+      position: absolute;
+      top: 14px !important;
+      left: 11px !important;
+      width: 22px !important;
+      height: 2px !important;
+      transform: none !important;
+      background: #fff;
+      box-shadow: 0 7px #fff, 0 14px #fff;
+    }
+    .menu .smartphone-menu-trigger::after { display: none; }
+    .menu:focus .smartphone-menu-trigger { pointer-events: none; }
+  }
+
+  /* Footer icons: keep them round */
+  main footer .fa {
+    display: inline-block !important;
+    width: 44px !important;
+    height: 44px !important;
+    line-height: 44px !important;
+    padding: 0 !important;
+    border-radius: 50%;
+  }
+  main footer .fa-linkedin-square { background: #0077b5; color: #fff; }
+
+  @media (max-width: 600px) {
+    /* One menu button only: show Logout directly */
+    main .navbar { flex-wrap: nowrap; min-height: 56px; }
+    main .navbar-toggler { display: none; }
+    main .navbar-collapse { display: flex !important; flex-basis: auto; flex-grow: 0; margin-left: auto; }
+    main .navbar-brand { font-size: 14px !important; margin-right: 8px; }
+
+    /* Less empty space */
+    main { padding-top: 72px; }
+    main > br { display: none; }
+    main footer { margin-top: 24px !important; }
+
+    /* Compact dashboard cards: text left, icon right */
+    main .market-update-block { display: flex; align-items: center; justify-content: space-between; padding: 16px !important; }
+    main .market-update-left, main .market-update-right { width: auto !important; padding: 0 !important; }
+    main .market-update-block h3 { margin: 0; font-size: 2em; }
+    main .market-update-block p { text-align: left; margin: 0; }
+    main .market-update-block .clearfix { display: none; }
+
+    /* Tables wrap to fit the screen */
+    main table.table { white-space: normal; font-size: 13px; }
+    main table.table th, main table.table td { padding: 8px 6px !important; }
+  }
+
+  @media (max-width: 600px) {
+    main .navbar { position: fixed !important; top: 0; left: 0; right: 0; margin: 0 !important; border: 0; border-radius: 0; z-index: 1030; }
+    main .navbar-collapse { border: 0 !important; box-shadow: none !important; padding: 0 !important; }
+    main .navbar-nav, main .navbar-nav .nav-link { margin: 0 !important; }
+    main .navbar-nav .nav-link { color: #fff !important; padding: 8px !important; }
+    main .navbar::before, main .navbar::after { display: none; }
+  }
+
+  @media (max-width: 600px) {
+    /* Some pages set .menu { top: 50px }, which drops the button */
+    .menu { top: 0 !important; }
+
+    /* Section cards (Doctor, Patient, Appointment) */
+    main .container { padding-left: 12px; padding-right: 12px; }
+    main .card { margin-bottom: 12px !important; }
+    main .card .card-block { padding: 16px !important; }
+    main .order-card h6 { margin-bottom: 8px; }
+    main .order-card h2 { margin-bottom: 0; }
+  }
+
+  /* Tablet and desktop: header fills the space beside the sidebar */
+  @media (min-width: 601px) {
+    .menu { top: 0 !important; }
+    main { height: auto !important; min-height: 100vh; padding-top: 72px; }
+    main > br { display: none; }
+    main footer { margin-top: 32px !important; }
+    main .navbar { position: fixed !important; top: 0; left: 240px; right: 0; margin: 0 !important; border: 0; border-radius: 0; min-height: 56px; flex-wrap: nowrap; z-index: 1030; }
+    main .navbar::before, main .navbar::after { display: none; }
+    main .navbar-toggler { display: none; }
+    main .navbar-collapse { display: flex !important; flex-grow: 0; flex-basis: auto; margin-left: auto; border: 0 !important; box-shadow: none !important; padding: 0 !important; }
+    main .navbar-nav, main .navbar-nav .nav-link { margin: 0 !important; }
+    main .navbar-nav .nav-link { color: #fff !important; padding: 8px !important; }
+  }
+
+  /* Tablet: sidebar is 90px wide */
+  @media (min-width: 601px) and (max-width: 900px) {
+    main .navbar { left: 90px; }
+  }
+
+  /* Dashboard tables: space below cards, no overflow */
+  main .row:has(> .panel) { display: flex; flex-wrap: wrap; gap: 24px; margin: 24px 0 0 !important; }
+  main .row:has(> .panel)::before, main .row:has(> .panel)::after { display: none; }
+  main .row > .panel { flex: 1 1 420px; min-width: 0; max-width: 100%; margin: 0 !important; padding: 0 !important; overflow-x: auto; align-self: flex-start; }
+  main .container:has(.panel) { width: 100%; max-width: 100%; padding: 0 16px; }
+
+</style>

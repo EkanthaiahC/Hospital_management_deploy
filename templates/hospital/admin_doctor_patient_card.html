@@ -1,89 +1,75 @@
-<!DOCTYPE html>
 {% load static %}
-<html>
 
-<head>
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
-  <style>
-    .card {
-      box-shadow: 0 4px 8px 0 rgba(0, 0, 0, 0.2);
-      max-width: 300px;
-      margin: auto;
-      text-align: center;
-      font-family: arial;
-    }
+<style>
+  .grid-container {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 16px;
+  }
 
-    .title {
-      color: grey;
-      font-size: 18px;
-    }
+  .grid-container .card {
+    box-shadow: 0 4px 8px 0 rgba(0, 0, 0, 0.2);
+    width: 100%;
+    max-width: 300px;
+    height: 100%;
+    margin: 0 auto;
+    text-align: center;
+    font-family: Arial, sans-serif;
+    overflow: hidden;
+  }
 
-    button {
-      border: none;
-      outline: 0;
-      display: inline-block;
-      padding: 8px;
-      color: white;
-      background-color: #000;
-      text-align: center;
-      cursor: pointer;
-      width: 100%;
-      font-size: 18px;
-    }
+  .grid-container .card img {
+    width: 100%;
+    aspect-ratio: 1;
+    object-fit: cover;
+  }
 
-    button:hover,
-    a:hover {
-      opacity: 0.7;
-    }
+  .grid-container .title {
+    color: grey;
+    font-size: 18px;
+    margin: 8px 0;
+  }
 
+  .grid-container .view-btn {
+    display: block;
+    margin-top: auto;
+    padding: 10px;
+    color: #fff;
+    background: #000;
+    font-size: 18px;
+    text-decoration: none;
+  }
+
+  .grid-container .view-btn:hover {
+    opacity: 0.7;
+  }
+
+  @media (max-width: 576px) {
     .grid-container {
-      display: grid;
-      grid-template-columns: auto auto auto;
-      padding: 10px;
+      grid-template-columns: 1fr;
     }
+  }
+</style>
 
-    a:link {
-      text-decoration: none;
-    }
-
-    a {
-      color: white;
-    }
-  </style>
-</head>
-
-<body>
-
-
-
-  <div class="grid-container">
-    <div class="grid-item">
-      <div class="card">
-        <img src="{% static "images/admin.png" %}" alt="John" style="width:100%">
-        <p class="title">ADMIN</p>
-        <p><button><a href="/adminclick">View</a></button></p>
-      </div>
-
-    </div>
-
-    <div class="grid-item">
-      <div class="card">
-        <img src="{% static "images/doctor.png" %}" alt="John" style="width:100%">
-        <p class="title">DOCTOR</p>
-        <p><button><a href="/doctorclick">View</a></button></p>
-      </div>
-    </div>
-
-    <div class="grid-item">
-      <div class="card">
-        <img src="{% static "images/patient.jpg" %}" alt="John" style="width:100%">
-        <p class="title">PATIENT</p>
-        <p><button><a href="/patientclick">View</a></button></p>
-      </div>
-    </div>
-
+<div class="grid-container">
+  <div class="card">
+    <img src="{% static 'images/admin.png' %}" alt="Admin">
+    <p class="title">ADMIN</p>
+    <a class="view-btn" href="/adminclick">View</a>
   </div>
 
-</body>
+  <div class="card">
+    <img src="{% static 'images/doctor.png' %}" alt="Doctor">
+    <p class="title">DOCTOR</p>
+    <a class="view-btn" href="/doctorclick">View</a>
+  </div>
 
-</html>
+  <div class="card">
+    <img src="{% static 'images/patient.jpg' %}" alt="Patient">
+    <p class="title">PATIENT</p>
+    <a class="view-btn" href="/patientclick">View</a>
+  </div>
+</div>

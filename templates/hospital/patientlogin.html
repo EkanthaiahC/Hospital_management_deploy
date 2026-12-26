@@ -69,23 +69,23 @@
         <div class="form-content">
 
           {% if messages %}
-            {% with messages|last as last_message %}
-              <div class="error-msg">{{ last_message }}</div>
-            {% endwith %}
+            {% for message in messages %}
+              {% if forloop.last %}<div class="error-msg">{{ message }}</div>{% endif %}
+            {% endfor %}
           {% endif %}
 
           <div class="row">
             <div class="col-md-6">
 
               <div class="form-group">
-                  <input type="text" name="username" class="form-control" placeholder="Username" required>
+                  <input type="text" name="username" autocomplete="off" class="form-control" placeholder="Username" required>
               </div>
 
             </div>
             <div class="col-md-6">
 
               <div class="form-group">
-                  <input type="password" name="password" class="form-control" placeholder="Password" required>
+                  <input type="password" name="password" autocomplete="new-password" class="form-control" placeholder="Password" required>
               </div>
 
             </div>
