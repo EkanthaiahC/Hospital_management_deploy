@@ -21,6 +21,7 @@
     <form method="POST">
       <!-- Very Important csrf Token -->
       {% csrf_token %}
+{% include 'hospital/_form_errors.html' %}
       <div class="form-group">
         <p>
         <h3>{{ form.as_p }}</h3>

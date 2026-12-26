@@ -64,13 +64,7 @@
   <!--- signup page for patient by admin(sumit)  ---------->
   <form method="post" enctype="multipart/form-data">
     {% csrf_token %}
-  {% if userForm.errors or patientForm.errors %}
-    <div class="alert alert-danger">
-      {{ userForm.non_field_errors }}
-      {% for field in userForm %}{{ field.errors }}{% endfor %}
-      {% for field in patientForm %}{{ field.errors }}{% endfor %}
-    </div>
-  {% endif %}
+{% include 'hospital/_form_errors.html' %}
     <div class="container register-form">
       <div class="form">
         <div class="note">

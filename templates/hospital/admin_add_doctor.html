@@ -51,6 +51,7 @@
 <!------ signup page for doctor ---------->
 <form method="post" enctype="multipart/form-data">
   {% csrf_token %}
+{% include 'hospital/_form_errors.html' %}
   <div class="container register-form">
     <div class="form">
       <div class="note">

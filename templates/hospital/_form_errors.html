@@ -1,0 +1,14 @@
+{% if form.errors or userForm.errors or doctorForm.errors or patientForm.errors or appointmentForm.errors %}
+<div class="alert alert-danger">
+  {{ form.non_field_errors }}
+  {% for field in form %}{% for error in field.errors %}<div>{{ field.label }}: {{ error }}</div>{% endfor %}{% endfor %}
+  {{ userForm.non_field_errors }}
+  {% for field in userForm %}{% for error in field.errors %}<div>{{ field.label }}: {{ error }}</div>{% endfor %}{% endfor %}
+  {{ doctorForm.non_field_errors }}
+  {% for field in doctorForm %}{% for error in field.errors %}<div>{{ field.label }}: {{ error }}</div>{% endfor %}{% endfor %}
+  {{ patientForm.non_field_errors }}
+  {% for field in patientForm %}{% for error in field.errors %}<div>{{ field.label }}: {{ error }}</div>{% endfor %}{% endfor %}
+  {{ appointmentForm.non_field_errors }}
+  {% for field in appointmentForm %}{% for error in field.errors %}<div>{{ field.label }}: {{ error }}</div>{% endfor %}{% endfor %}
+</div>
+{% endif %}

@@ -146,3 +146,44 @@
   main .container:has(.panel) { width: 100%; max-width: 100%; padding: 0 16px; }
 
 </style>
+
+<style>
+  /* Sidebar links: full-row, clear hover and current-page styles */
+  .menu ul { padding: 12px !important; }
+  .menu ul li { padding: 0 !important; margin-bottom: 6px; height: auto !important; background: none !important; }
+  .menu ul li a { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 10px; font-weight: 500; transition: background .2s, color .2s; }
+  .menu ul li a::before { font-family: FontAwesome; width: 20px; text-align: center; font-size: 17px; }
+  .menu ul li a[href$="dashboard"]::before { content: "\f0e4"; }
+  .menu ul li a[href$="doctor"]::before { content: "\f0f0"; }
+  .menu ul li a[href$="patient"]::before { content: "\f0c0"; }
+  .menu ul li a[href$="appointment"]::before { content: "\f073"; }
+  .menu ul li a[href$="discharge"]::before { content: "\f08b"; }
+  .menu ul li a span { position: static !important; opacity: 1 !important; transform: none !important; background: none !important; padding: 0 !important; }
+  .menu ul li a span::before { display: none; }
+  .menu ul li a:hover { background: rgba(255,255,255,.2); }
+  .menu ul li a:focus { outline: none; box-shadow: none; }
+  .menu ul li a:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+  .menu ul li a.active, .menu ul li a.active:hover { background: #fff; color: #1f7a52 !important; box-shadow: 0 3px 10px rgba(0,0,0,.15); }
+
+  @media (min-width: 601px) and (max-width: 900px) {
+    .menu ul { padding: 8px 5px !important; }
+    .menu ul li a { flex-direction: column; gap: 4px; padding: 10px 2px; font-size: 11px; }
+  }
+</style>
+
+<script>
+  (function () {
+    var path = location.pathname;
+    var order = ['dashboard', 'appointment', 'discharge', 'doctor', 'patient'];
+    var links = document.querySelectorAll('.menu ul li a');
+    for (var i = 0; i < order.length; i++) {
+      if (path.indexOf(order[i]) === -1) continue;
+      for (var j = 0; j < links.length; j++) {
+        if (links[j].getAttribute('href').endsWith(order[i])) {
+          links[j].classList.add('active');
+          return;
+        }
+      }
+    }
+  })();
+</script>

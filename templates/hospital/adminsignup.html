@@ -76,6 +76,7 @@
   <!-- Signup Form -->
   <form method="post">
     {% csrf_token %}
+{% include 'hospital/_form_errors.html' %}
     <div class="container register-form">
       <div class="form">
         <div class="note">
