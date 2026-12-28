@@ -1,3 +1,4 @@
+{% load static %}
 <!DOCTYPE html>
 <html lang="en" dir="ltr">
 
@@ -51,7 +52,7 @@
 
   <form method="post">
     {% csrf_token %}
-{% include 'hospital/_form_errors.html' %}
+    {% include 'hospital/_form_errors.html' %}
     <div class="container register-form">
       <div class="form">
         <div class="note">
@@ -60,11 +61,11 @@
 
         <div class="form-content">
 
-        {% for message in messages %}
-          {% if forloop.last %}
-          <h6>{{ message }}</h6>
-          {% endif %}
-        {% endfor %}
+          {% for message in messages %}
+            {% if forloop.last %}
+            <h6>{{ message }}</h6>
+            {% endif %}
+          {% endfor %}
 
           <div class="row">
             <div class="col-md-6">
@@ -74,12 +75,13 @@
             </div>
             <div class="col-md-6">
               <div class="form-group">
-                <input type="password" name="password" autocomplete="new-password" class="form-control" placeholder="Password" required>
+                <input type="password" name="password" autocomplete="current-password" class="form-control" placeholder="Password" required>
               </div>
             </div>
           </div>
 
           <button type="submit" class="btnSubmit">Login</button>
+          <div class="text-center"><a href="{% url 'password_reset' %}">Forgot password?</a></div>
           <div class="text-center">Do not have account? <a href="adminsignup">Signup here</a></div>
 
         </div>
@@ -89,6 +91,8 @@
 
   <br><br><br>
   {% include "hospital/footer.html" %}
+
+  <script src="{% static 'js/password-eye.js' %}"></script>
 </body>
 
 </html>

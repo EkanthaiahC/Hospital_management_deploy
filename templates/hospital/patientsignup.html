@@ -84,6 +84,9 @@
                 {% render_field userForm.username class="form-control" placeholder="Username" autocomplete="off" %}
               </div>
               <div class="form-group">
+                {% render_field userForm.email class="form-control" placeholder="Email" %}
+              </div>
+              <div class="form-group">
                 {% render_field patientForm.address class="form-control" placeholder="Address" %}
               </div>
               <div class="form-group">
@@ -96,6 +99,9 @@
             <div class="col-md-6">
               <div class="form-group">
                 {% render_field userForm.password class="form-control" placeholder="Password" autocomplete="new-password" %}
+              </div>
+              <div class="form-group">
+                {% render_field userForm.confirm_password class="form-control" placeholder="Confirm Password" autocomplete="new-password" %}
               </div>
               <div class="form-group">
                 {% render_field patientForm.mobile class="form-control" pattern="[6789][0-9]{9}" placeholder="Mobile Number" %}

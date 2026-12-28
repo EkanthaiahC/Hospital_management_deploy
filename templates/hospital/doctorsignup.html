@@ -1,3 +1,4 @@
+{% load static %}
 <!DOCTYPE html>
 
 {% load widget_tweaks %}
@@ -84,6 +85,9 @@
                 {% render_field userForm.username class="form-control" placeholder="Username" autocomplete="off" %}
               </div>
               <div class="form-group">
+                {% render_field userForm.email class="form-control" placeholder="Email" %}
+              </div>
+              <div class="form-group">
                 {% render_field doctorForm.department class="form-control" placeholder="Department" %}
               </div>
               <div class="form-group">
@@ -94,6 +98,9 @@
             <div class="col-md-6">
               <div class="form-group">
                 {% render_field userForm.password class="form-control" placeholder="Password" autocomplete="new-password" %}
+              </div>
+              <div class="form-group">
+                {% render_field userForm.confirm_password class="form-control" placeholder="Confirm Password" autocomplete="new-password" %}
               </div>
               <div class="form-group">
                 {% render_field doctorForm.mobile class="form-control"  placeholder="Mobile" %}
@@ -113,6 +120,7 @@
   </form>
 
   {% include "hospital/footer.html" %}
+  <script src="{% static 'js/password-eye.js' %}"></script>
 </body>
 
 </html>

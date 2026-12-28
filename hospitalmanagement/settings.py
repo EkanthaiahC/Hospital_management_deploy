@@ -41,6 +41,7 @@ INSTALLED_APPS = [
     'django.contrib.staticfiles',
     'hospital',
     'widget_tweaks',
+    'anymail',
 ]
 
 MIDDLEWARE = [
@@ -146,20 +147,26 @@ MEDIA_URL = '/media/'
 LOGIN_REDIRECT_URL = '/afterlogin'
 
 
-# Email: development mode (prints emails in the terminal/logs)
-EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
+# Email: real Gmail if EMAIL_HOST_PASSWORD is set, otherwise print in the terminal
+# Email: Brevo API if a key is set, otherwise print in the terminal
+BREVO_API_KEY = os.environ.get('BREVO_API_KEY', '')
+ANYMAIL = {'BREVO_API_KEY': BREVO_API_KEY}
+
+if BREVO_API_KEY:
+    EMAIL_BACKEND = 'anymail.backends.brevo.EmailBackend'
+else:
+    EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
+
+EMAIL_HOST_USER = os.environ.get('EMAIL_HOST_USER', 'ekanthaiahc8867@gmail.com')
+DEFAULT_FROM_EMAIL = EMAIL_HOST_USER   # must be your verified Brevo sender
+EMAIL_RECEIVING_USER = ['ekanthaiahc8867@gmail.com']
 
 # Receiver email (required by your view)
 EMAIL_RECEIVING_USER = ['ekanthaiahc8867@gmail.com']
 
-# For real email, replace EMAIL_BACKEND above with these lines
-# and set EMAIL_HOST_PASSWORD as an environment variable:
-# EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
-# EMAIL_HOST = 'smtp.gmail.com'
-# EMAIL_USE_TLS = True
-# EMAIL_PORT = 587
-# EMAIL_HOST_USER = 'ekanthaiahc8867@gmail.com'
-# EMAIL_HOST_PASSWORD = os.environ.get('EMAIL_HOST_PASSWORD', '')
+# Render sits behind a proxy: this makes password reset links use https
+if os.environ.get('RENDER'):
+    SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
 
 
 # Print request errors (500) to Render logs

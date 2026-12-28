@@ -1,16 +1,21 @@
+import io
+import uuid
+from datetime import datetime, timedelta, date
+
 from django.shortcuts import render, redirect, reverse
 from django.contrib.auth import authenticate, login, logout
-from . import forms, models
-from django.db.models import Sum
-from django.contrib.auth.models import Group
+from django.contrib.auth.models import User, Group
+from django.contrib.auth.decorators import login_required, user_passes_test
+from django.contrib import messages
+from django.db.models import Sum, Q
 from django.http import HttpResponseRedirect, HttpResponse
 from django.core.mail import send_mail
-from django.contrib.auth.decorators import login_required, user_passes_test
-from datetime import datetime, timedelta, date
 from django.conf import settings
-from django.db.models import Q
-from django.contrib import messages
-import uuid
+from django.template.loader import get_template
+from django.utils.crypto import get_random_string
+from xhtml2pdf import pisa
+
+from . import forms, models
 
 # ---------------------------------------------------------------------------------
 # ------------------------ HOME & CLICK VIEWS -------------------------------------
@@ -102,7 +107,7 @@ def patient_signup_view(request):
             user.save()
             patient = patientForm.save(commit=False)
             patient.user = user
-            patient.assignedDoctorId = request.POST.get('assignedDoctorId')
+            patient.assignedDoctorId = patientForm.cleaned_data['assignedDoctorId'].user_id
             patient.save()
             my_patient_group, created = Group.objects.get_or_create(name='PATIENT')
             my_patient_group.user_set.add(user)
@@ -271,10 +276,10 @@ def delete_doctor_from_hospital_view(request, pk):
 def update_doctor_view(request, pk):
     doctor = models.Doctor.objects.get(id=pk)
     user = models.User.objects.get(id=doctor.user_id)
-    userForm = forms.AdminDoctorUserForm(instance=user)
+    userForm = forms.AdminUserForm(instance=user)
     doctorForm = forms.DoctorForm(instance=doctor)
     if request.method == 'POST':
-        userForm = forms.AdminDoctorUserForm(request.POST, instance=user)
+        userForm = forms.AdminUserForm(request.POST, instance=user)
         doctorForm = forms.DoctorForm(request.POST, request.FILES, instance=doctor)
         if userForm.is_valid() and doctorForm.is_valid():
             userForm.save()
@@ -290,10 +295,10 @@ def update_doctor_view(request, pk):
 @login_required(login_url='adminlogin')
 @user_passes_test(is_admin)
 def admin_add_doctor_view(request):
-    userForm = forms.AdminDoctorUserForm()
+    userForm = forms.AdminUserForm()
     doctorForm = forms.DoctorForm()
     if request.method == 'POST':
-        userForm = forms.AdminDoctorUserForm(request.POST)
+        userForm = forms.AdminUserForm(request.POST)
         doctorForm = forms.DoctorForm(request.POST, request.FILES)
         if userForm.is_valid() and doctorForm.is_valid():
             user = userForm.save(commit=False)
@@ -373,45 +378,55 @@ def delete_patient_from_hospital_view(request, pk):
 def update_patient_view(request, pk):
     patient = models.Patient.objects.get(id=pk)
     user = models.User.objects.get(id=patient.user_id)
-    userForm = forms.PatientUserForm(instance=user)
-    patientForm = forms.PatientForm(request.FILES, instance=patient)
-    mydict = {'userForm': userForm, 'patientForm': patientForm}
+    userForm = forms.AdminUserForm(instance=user)
+    patientForm = forms.PatientForm(instance=patient)
     if request.method == 'POST':
-        userForm = forms.PatientUserForm(request.POST, instance=user)
+        userForm = forms.AdminUserForm(request.POST, instance=user)
         patientForm = forms.PatientForm(request.POST, request.FILES, instance=patient)
         if userForm.is_valid() and patientForm.is_valid():
-            user = userForm.save()
-            user.set_password(user.password)
-            user.save()
+            # username and password stay as they are
+            userForm.save()
             patient = patientForm.save(commit=False)
             patient.status = True
-            patient.assignedDoctorId = request.POST.get('assignedDoctorId')
+            patient.assignedDoctorId = patientForm.cleaned_data['assignedDoctorId'].user_id
             patient.save()
             return redirect('admin-view-patient')
+        print(userForm.errors, patientForm.errors)
+    mydict = {'userForm': userForm, 'patientForm': patientForm}
     return render(request, 'hospital/admin_update_patient.html', context=mydict)
 
 
 @login_required(login_url='adminlogin')
 @user_passes_test(is_admin)
 def admin_add_patient_view(request):
-    userForm = forms.PatientUserForm()
+    userForm = forms.AdminUserForm()
     patientForm = forms.PatientForm()
-    mydict = {'userForm': userForm, 'patientForm': patientForm}
+
     if request.method == 'POST':
-        userForm = forms.PatientUserForm(request.POST)
+        userForm = forms.AdminUserForm(request.POST)
         patientForm = forms.PatientForm(request.POST, request.FILES)
+
         if userForm.is_valid() and patientForm.is_valid():
-            user = userForm.save()
-            user.set_password(user.password)
-            user.save()
+            user = User.objects.create_user(
+                username='pat_' + get_random_string(8),  # required by Django
+                first_name=userForm.cleaned_data['first_name'],
+                last_name=userForm.cleaned_data['last_name'],
+                email=userForm.cleaned_data['email'],
+            )
+
             patient = patientForm.save(commit=False)
             patient.user = user
             patient.status = True
-            patient.assignedDoctorId = request.POST.get('assignedDoctorId')
+            patient.assignedDoctorId = patientForm.cleaned_data['assignedDoctorId'].user_id
             patient.save()
-            my_patient_group = Group.objects.get_or_create(name='PATIENT')
-            my_patient_group[0].user_set.add(user)
+
+            my_patient_group, _ = Group.objects.get_or_create(name='PATIENT')
+            my_patient_group.user_set.add(user)
             return redirect('admin-view-patient')
+
+        print(userForm.errors, patientForm.errors)
+
+    mydict = {'userForm': userForm, 'patientForm': patientForm}
     return render(request, 'hospital/admin_add_patient.html', context=mydict)
 
 
@@ -466,32 +481,38 @@ def discharge_patient_view(request, pk):
         'day': d,
         'assignedDoctorName': assignedDoctor[0].first_name,
     }
+    form = forms.BillForm()
     if request.method == 'POST':
-        feeDict = {
-            'roomCharge': int(request.POST['roomCharge']) * int(d),
-            'doctorFee': request.POST['doctorFee'],
-            'medicineCost': request.POST['medicineCost'],
-            'OtherCharge': request.POST['OtherCharge'],
-            'total': (int(request.POST['roomCharge']) * int(d)) + int(request.POST['doctorFee']) + int(request.POST['medicineCost']) + int(request.POST['OtherCharge'])
-        }
-        patientDict.update(feeDict)
-        pDD = models.PatientDischargeDetails()
-        pDD.patientId = pk
-        pDD.patientName = patient.get_name
-        pDD.assignedDoctorName = assignedDoctor[0].first_name
-        pDD.address = patient.address
-        pDD.mobile = patient.mobile
-        pDD.symptoms = patient.symptoms
-        pDD.admitDate = patient.admitDate
-        pDD.releaseDate = date.today()
-        pDD.daySpent = int(d)
-        pDD.medicineCost = int(request.POST['medicineCost'])
-        pDD.roomCharge = int(request.POST['roomCharge']) * int(d)
-        pDD.doctorFee = int(request.POST['doctorFee'])
-        pDD.OtherCharge = int(request.POST['OtherCharge'])
-        pDD.total = (int(request.POST['roomCharge']) * int(d)) + int(request.POST['doctorFee']) + int(request.POST['medicineCost']) + int(request.POST['OtherCharge'])
-        pDD.save()
-        return render(request, 'hospital/patient_final_bill.html', context=patientDict)
+        form = forms.BillForm(request.POST)
+        if form.is_valid():
+            fees = form.cleaned_data
+            room = fees['roomCharge'] * d
+            total = room + fees['doctorFee'] + fees['medicineCost'] + fees['OtherCharge']
+            patientDict.update({
+                'roomCharge': room,
+                'doctorFee': fees['doctorFee'],
+                'medicineCost': fees['medicineCost'],
+                'OtherCharge': fees['OtherCharge'],
+                'total': total,
+            })
+            models.PatientDischargeDetails.objects.create(
+                patientId=pk,
+                patientName=patient.get_name,
+                assignedDoctorName=assignedDoctor[0].first_name,
+                address=patient.address,
+                mobile=patient.mobile,
+                symptoms=patient.symptoms,
+                admitDate=patient.admitDate,
+                releaseDate=date.today(),
+                daySpent=d,
+                roomCharge=room,
+                doctorFee=fees['doctorFee'],
+                medicineCost=fees['medicineCost'],
+                OtherCharge=fees['OtherCharge'],
+                total=total,
+            )
+            return render(request, 'hospital/patient_final_bill.html', context=patientDict)
+    patientDict['form'] = form
     return render(request, 'hospital/patient_generate_bill.html', context=patientDict)
 
 
@@ -499,25 +520,21 @@ def discharge_patient_view(request, pk):
 # ------------------------ PDF BILL DOWNLOAD --------------------------------------
 # ---------------------------------------------------------------------------------
 
-import io
-from xhtml2pdf import pisa
-from django.template.loader import get_template
-
-
 def render_to_pdf(template_src, context_dict):
     template = get_template(template_src)
     html = template.render(context_dict)
     result = io.BytesIO()
     pdf = pisa.pisaDocument(
-        io.BytesIO(html.encode("UTF-8")),  # ← FIXED
+        io.BytesIO(html.encode("UTF-8")),
         result,
-        encoding='UTF-8'                   # ← FIXED
+        encoding='UTF-8'
     )
     if not pdf.err:
         return HttpResponse(result.getvalue(), content_type='application/pdf')
     return None
 
 
+@login_required(login_url='adminlogin')
 def download_pdf_view(request, pk):
     dischargeDetails = models.PatientDischargeDetails.objects.filter(patientId=pk).order_by('-id')[:1]
     mydict = {
@@ -562,12 +579,13 @@ def admin_add_appointment_view(request):
     mydict = {'appointmentForm': appointmentForm}
     if request.method == 'POST':
         appointmentForm = forms.AppointmentForm(request.POST)
+        mydict['appointmentForm'] = appointmentForm
         if appointmentForm.is_valid():
             appointment = appointmentForm.save(commit=False)
-            appointment.doctorId = request.POST.get('doctorId')
-            appointment.patientId = request.POST.get('patientId')
-            appointment.doctorName = models.User.objects.get(id=request.POST.get('doctorId')).first_name
-            appointment.patientName = models.User.objects.get(id=request.POST.get('patientId')).first_name
+            appointment.doctorId = appointmentForm.cleaned_data['doctorId'].user_id
+            appointment.patientId = appointmentForm.cleaned_data['patientId'].user_id
+            appointment.doctorName = appointmentForm.cleaned_data['doctorId'].user.first_name
+            appointment.patientName = appointmentForm.cleaned_data['patientId'].user.first_name
             appointment.status = True
             appointment.save()
             return redirect('admin-view-appointment')
@@ -643,7 +661,7 @@ def doctor_view_patient_view(request):
 @user_passes_test(is_doctor)
 def search_view(request):
     doctor = models.Doctor.objects.get(user_id=request.user.id)
-    query = request.GET['query']
+    query = request.GET.get('query', '').strip()[:50]
     patients = models.Patient.objects.filter(status=True, assignedDoctorId=request.user.id).filter(
         Q(symptoms__icontains=query) | Q(user__first_name__icontains=query)
     )
@@ -737,11 +755,12 @@ def patient_book_appointment_view(request):
     mydict = {'appointmentForm': appointmentForm, 'patient': patient, 'message': message}
     if request.method == 'POST':
         appointmentForm = forms.PatientAppointmentForm(request.POST)
+        mydict['appointmentForm'] = appointmentForm
         if appointmentForm.is_valid():
             appointment = appointmentForm.save(commit=False)
-            appointment.doctorId = request.POST.get('doctorId')
+            appointment.doctorId = appointmentForm.cleaned_data['doctorId'].user_id
             appointment.patientId = request.user.id
-            appointment.doctorName = models.User.objects.get(id=request.POST.get('doctorId')).first_name
+            appointment.doctorName = appointmentForm.cleaned_data['doctorId'].user.first_name
             appointment.patientName = request.user.first_name
             appointment.status = False
             appointment.save()
@@ -761,7 +780,7 @@ def patient_view_doctor_view(request):
 @user_passes_test(is_patient)
 def search_doctor_view(request):
     patient = models.Patient.objects.get(user_id=request.user.id)
-    query = request.GET['query']
+    query = request.GET.get('query', '').strip()[:50]
     doctors = models.Doctor.objects.filter(status=True).filter(
         Q(department__icontains=query) | Q(user__first_name__icontains=query)
     )

@@ -1,3 +1,4 @@
+{% load static %}
 <!DOCTYPE html>
 {% load widget_tweaks %}
 <html lang="en" dir="ltr">
@@ -98,6 +99,7 @@
           </div>
 
           <button type="submit" class="btnSubmit">Login</button>
+          <div class="text-center"><a href="{% url 'password_reset' %}">Forgot password?</a></div>
 
           <div class="text-center">
             Do not have account? <a href="doctorsignup">Signup here</a>
@@ -111,6 +113,7 @@
   <br><br><br>
 
   {% include "hospital/footer.html" %}
+  <script src="{% static 'js/password-eye.js' %}"></script>
 
 </body>
 </html>
