@@ -10,6 +10,7 @@ from datetime import datetime, timedelta, date
 from django.conf import settings
 from django.db.models import Q
 from django.contrib import messages
+import uuid
 
 # ---------------------------------------------------------------------------------
 # ------------------------ HOME & CLICK VIEWS -------------------------------------
@@ -270,43 +271,44 @@ def delete_doctor_from_hospital_view(request, pk):
 def update_doctor_view(request, pk):
     doctor = models.Doctor.objects.get(id=pk)
     user = models.User.objects.get(id=doctor.user_id)
-    userForm = forms.DoctorUserForm(instance=user)
-    doctorForm = forms.DoctorForm(request.FILES, instance=doctor)
-    mydict = {'userForm': userForm, 'doctorForm': doctorForm}
+    userForm = forms.AdminDoctorUserForm(instance=user)
+    doctorForm = forms.DoctorForm(instance=doctor)
     if request.method == 'POST':
-        userForm = forms.DoctorUserForm(request.POST, instance=user)
+        userForm = forms.AdminDoctorUserForm(request.POST, instance=user)
         doctorForm = forms.DoctorForm(request.POST, request.FILES, instance=doctor)
         if userForm.is_valid() and doctorForm.is_valid():
-            user = userForm.save()
-            user.set_password(user.password)
-            user.save()
+            userForm.save()
             doctor = doctorForm.save(commit=False)
             doctor.status = True
             doctor.save()
             return redirect('admin-view-doctor')
+        print(userForm.errors, doctorForm.errors)
+    mydict = {'userForm': userForm, 'doctorForm': doctorForm}
     return render(request, 'hospital/admin_update_doctor.html', context=mydict)
 
 
 @login_required(login_url='adminlogin')
 @user_passes_test(is_admin)
 def admin_add_doctor_view(request):
-    userForm = forms.DoctorUserForm()
+    userForm = forms.AdminDoctorUserForm()
     doctorForm = forms.DoctorForm()
-    mydict = {'userForm': userForm, 'doctorForm': doctorForm}
     if request.method == 'POST':
-        userForm = forms.DoctorUserForm(request.POST)
+        userForm = forms.AdminDoctorUserForm(request.POST)
         doctorForm = forms.DoctorForm(request.POST, request.FILES)
         if userForm.is_valid() and doctorForm.is_valid():
-            user = userForm.save()
-            user.set_password(user.password)
+            user = userForm.save(commit=False)
+            user.username = 'doctor_' + uuid.uuid4().hex[:8]
+            user.set_unusable_password()
             user.save()
             doctor = doctorForm.save(commit=False)
             doctor.user = user
             doctor.status = True
             doctor.save()
-            my_doctor_group = Group.objects.get_or_create(name='DOCTOR')
-            my_doctor_group[0].user_set.add(user)
+            group, created = Group.objects.get_or_create(name='DOCTOR')
+            group.user_set.add(user)
             return redirect('admin-view-doctor')
+        print(userForm.errors, doctorForm.errors)
+    mydict = {'userForm': userForm, 'doctorForm': doctorForm}
     return render(request, 'hospital/admin_add_doctor.html', context=mydict)
 
 

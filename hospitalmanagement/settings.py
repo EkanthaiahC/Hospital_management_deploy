@@ -96,7 +96,7 @@ if url:
         "ENGINE": "django_tidb",
         "NAME": db.path[1:],
         "USER": unquote(db.username),
-        "PASSWORD": unquote(db.password),
+        'PASSWORD': os.environ.get('DB_PASSWORD', ''),
         "HOST": db.hostname,
         "PORT": db.port or 4000,
         "OPTIONS": {
@@ -160,3 +160,20 @@ EMAIL_RECEIVING_USER = ['ekanthaiahc8867@gmail.com']
 # EMAIL_PORT = 587
 # EMAIL_HOST_USER = 'ekanthaiahc8867@gmail.com'
 # EMAIL_HOST_PASSWORD = os.environ.get('EMAIL_HOST_PASSWORD', '')
+
+
+# Print request errors (500) to Render logs
+LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+    "handlers": {
+        "console": {"class": "logging.StreamHandler"},
+    },
+    "loggers": {
+        "django.request": {
+            "handlers": ["console"],
+            "level": "ERROR",
+            "propagate": False,
+        },
+    },
+}

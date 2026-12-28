@@ -24,6 +24,13 @@ class DoctorUserForm(forms.ModelForm):
         }
 
 
+#for admin adding a doctor (no username/password)
+class AdminDoctorUserForm(forms.ModelForm):
+    class Meta:
+        model = User
+        fields = ['first_name', 'last_name']
+
+
 #for student related form
 
 from django import forms
@@ -76,9 +83,3 @@ class ContactusForm(forms.Form):
     Name = forms.CharField(max_length=30)
     Email = forms.EmailField()
     Message = forms.CharField(max_length=500,widget=forms.Textarea(attrs={'rows': 3, 'cols': 30}))
-
-
-
-#Developed By : sumit kumar
-#facebook : fb.com/sumit.luv
-#Youtube :youtube.com/lazycoders
