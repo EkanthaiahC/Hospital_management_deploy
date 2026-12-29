@@ -177,3 +177,26 @@ class ContactusForm(forms.Form):
     Email = forms.EmailField()
     Message = forms.CharField(min_length=10, max_length=500,
                               widget=forms.Textarea(attrs={'rows': 3, 'cols': 30}))
+
+
+# ----- Reset username and password together -----
+from django.contrib.auth.forms import SetPasswordForm
+from django.contrib.auth.models import User
+
+
+class ResetUsernamePasswordForm(SetPasswordForm):
+    username = forms.CharField(max_length=150, validators=[User.username_validator])
+
+    def __init__(self, user, *args, **kwargs):
+        super().__init__(user, *args, **kwargs)
+        self.fields['username'].initial = user.username
+
+    def clean_username(self):
+        username = self.cleaned_data['username']
+        if User.objects.filter(username__iexact=username).exclude(pk=self.user.pk).exists():
+            raise forms.ValidationError('This username is already taken.')
+        return username
+
+    def save(self, commit=True):
+        self.user.username = self.cleaned_data['username']
+        return super().save(commit)

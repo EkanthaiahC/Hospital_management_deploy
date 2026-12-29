@@ -3,6 +3,7 @@ from django.contrib import admin
 from django.urls import path, re_path
 from django.views.static import serve
 from hospital import views
+from hospital.forms import ResetUsernamePasswordForm
 from django.contrib.auth import views as auth_views
 
 
@@ -32,12 +33,14 @@ urlpatterns = [
     path('patientlogin', views.patientlogin_view, name='patientlogin'),
 
     # ---------- FORGOT PASSWORD ----------
+    path('forgot-username/', views.forgot_username, name='forgot_username'),
     path('forgot-password/', auth_views.PasswordResetView.as_view(
         template_name='hospital/password_reset.html'), name='password_reset'),
     path('forgot-password/sent/', auth_views.PasswordResetDoneView.as_view(
         template_name='hospital/password_reset_done.html'), name='password_reset_done'),
     path('reset/<uidb64>/<token>/', auth_views.PasswordResetConfirmView.as_view(
-        template_name='hospital/password_reset_confirm.html'), name='password_reset_confirm'),
+        template_name='hospital/password_reset_confirm.html',
+        form_class=ResetUsernamePasswordForm), name='password_reset_confirm'),
     path('reset/done/', auth_views.PasswordResetCompleteView.as_view(
         template_name='hospital/password_reset_complete.html'), name='password_reset_complete'),
 

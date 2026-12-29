@@ -853,3 +853,28 @@ def contactus_view(request):
             )
             return render(request, 'hospital/contactussuccess.html')
     return render(request, 'hospital/contactus.html', {'form': sub})
+
+# ----- Forgot username -----
+import logging
+from django.contrib.auth.models import User
+from django.core.mail import send_mail
+from django.shortcuts import render
+
+logger = logging.getLogger('django.contrib.auth')
+
+
+def forgot_username(request):
+    sent = False
+    if request.method == 'POST':
+        email = request.POST.get('email', '').strip()
+        names = list(User.objects.filter(email__iexact=email, is_active=True)
+                     .values_list('username', flat=True)) if email else []
+        if names:
+            try:
+                send_mail('Your Hospital Management username',
+                          'Your username(s):\n' + '\n'.join(names),
+                          None, [email])
+            except Exception:
+                logger.exception('Failed to send username email')
+        sent = True  # same message either way, so emails can't be probed
+    return render(request, 'hospital/forgot_username.html', {'sent': sent})

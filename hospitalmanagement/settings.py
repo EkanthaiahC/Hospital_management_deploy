@@ -158,7 +158,8 @@ else:
     EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
 
 EMAIL_HOST_USER = os.environ.get('EMAIL_HOST_USER', 'ekanthaiahc8867@gmail.com')
-DEFAULT_FROM_EMAIL = f'Hospital Management <{EMAIL_HOST_USER}>'   # must be your verified Brevo senderEMAIL_RECEIVING_USER = ['ekanthaiahc8867@gmail.com']
+DEFAULT_FROM_EMAIL = f'Hospital Management <{EMAIL_HOST_USER}>'   # must be your verified Brevo sender
+EMAIL_RECEIVING_USER = ['ekanthaiahc8867@gmail.com']
 
 # Receiver email (required by your view)
 EMAIL_RECEIVING_USER = ['ekanthaiahc8867@gmail.com']
