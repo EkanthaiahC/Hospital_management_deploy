@@ -589,26 +589,20 @@ def get_razorpay_client():
 
 
 def get_payment_qr(bill):
-    """Return the payment QR as base64 PNG, or None if it is not available."""
-    if bill.payment_status == 'Paid' or bill.total <= 0:
+    upi_id = os.environ.get('UPI_ID')
+    if bill.payment_status == 'Paid' or bill.total <= 0 or not upi_id:
         return None
 
-    if not bill.payment_url:
-        try:
-            link = get_razorpay_client().payment_link.create({
-                'amount': int(bill.total * 100),  # paise
-                'currency': 'INR',
-                'reference_id': f'bill-{bill.pk}-{uuid.uuid4().hex[:8]}',
-                'description': f'Hospital bill #{bill.pk}',
-            })
-        except Exception:
-            payment_logger.exception('Could not create payment link')
-            return None
-        bill.payment_url = link['short_url']
-        bill.save(update_fields=['payment_url'])
+    link = 'upi://pay?' + urllib.parse.urlencode({
+        'pa': upi_id,
+        'pn': 'Hospital',
+        'am': bill.total,
+        'cu': 'INR',
+        'tn': f'Bill {bill.pk}',
+    }, quote_via=urllib.parse.quote)
 
     buffer = io.BytesIO()
-    qrcode.make(bill.payment_url).save(buffer, format='PNG')
+    qrcode.make(link).save(buffer, format='PNG')
     return base64.b64encode(buffer.getvalue()).decode()
 
 
