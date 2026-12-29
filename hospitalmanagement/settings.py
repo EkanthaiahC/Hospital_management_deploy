@@ -95,6 +95,8 @@ if url:
     db = urlparse(url)
     DATABASES = {"default": {
         "ENGINE": "django_tidb",
+        'USER': os.environ.get('DB_USER'),          
+        'PASSWORD': os.environ.get('DB_PASSWORD'),
         "NAME": db.path[1:],
         "USER": unquote(db.username),
         'PASSWORD': os.environ.get('DB_PASSWORD', ''),

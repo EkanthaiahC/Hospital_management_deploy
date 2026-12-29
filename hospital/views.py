@@ -1,5 +1,11 @@
 import io
 import uuid
+import json
+import os
+import urllib.request
+from django.core import signing
+from django.middleware.csrf import get_token
+from django.utils.html import format_html
 from datetime import datetime, timedelta, date
 
 from django.shortcuts import render, redirect, reverse
@@ -8,7 +14,7 @@ from django.contrib.auth.models import User, Group
 from django.contrib.auth.decorators import login_required, user_passes_test
 from django.contrib import messages
 from django.db.models import Sum, Q
-from django.http import HttpResponseRedirect, HttpResponse
+from django.http import HttpResponseRedirect, HttpResponse, request
 from django.core.mail import send_mail
 from django.conf import settings
 from django.template.loader import get_template
@@ -55,14 +61,62 @@ def admin_signup_view(request):
         if form.is_valid():
             user = form.save(commit=False)
             user.set_password(form.cleaned_data['password'])
+            user.is_active = False  # cannot log in until approved
             user.save()
-            my_admin_group, created = Group.objects.get_or_create(name='ADMIN')
-            my_admin_group.user_set.add(user)
-            messages.success(request, "Admin account created successfully! Please login.")
+            try:
+                send_approval_email(user)
+            except Exception as e:
+                print("APPROVAL EMAIL FAILED:", e)
+                user.delete()
+                messages.error(request, "Could not send the request. Try again later.")
+                return redirect('adminlogin')
+            messages.success(request, "Request sent. You can log in after approval.")
             return redirect('adminlogin')
         else:
             print("FORM ERRORS:", form.errors)
     return render(request, 'hospital/adminsignup.html', {'form': form})
+
+def send_approval_email(user):
+    token = signing.TimestampSigner(salt='admin-approval').sign(str(user.pk))
+    link = 'https://hospital-management-deploy-rjqp.onrender.com/approve-admin/' + token
+    owner = os.environ['APPROVER_EMAIL']
+    data = {
+        'sender': {'email': owner},
+        'to': [{'email': owner}],
+        'subject': 'Admin access request',
+        'textContent': f'{user.first_name} ({user.username}) wants admin access.\n'
+                       f'Approve or reject within 24 hours:\n{link}',
+    }
+    req = urllib.request.Request(
+        'https://api.brevo.com/v3/smtp/email',
+        data=json.dumps(data).encode(),
+        headers={'api-key': os.environ['BREVO_API_KEY'], 'Content-Type': 'application/json'},
+    )
+    urllib.request.urlopen(req, timeout=10)
+    
+def approve_admin_view(request, token):
+    try:
+        pk = signing.TimestampSigner(salt='admin-approval').unsign(token, max_age=86400)
+        user = User.objects.get(pk=pk, is_active=False)
+    except (signing.BadSignature, User.DoesNotExist):
+        return HttpResponse('Link is invalid, expired or already used.', status=400)
+
+    if request.method == 'POST':
+        if request.POST.get('action') == 'approve':
+            user.is_active = True
+            user.save()
+            group, _ = Group.objects.get_or_create(name='ADMIN')
+            group.user_set.add(user)
+            return HttpResponse('Approved.')
+        user.delete()
+        return HttpResponse('Rejected.')
+
+    return HttpResponse(format_html(
+        '<p>Admin request from <b>{}</b></p><form method="post">'
+        '<input type="hidden" name="csrfmiddlewaretoken" value="{}">'
+        '<button name="action" value="approve">Approve</button> '
+        '<button name="action" value="reject">Reject</button></form>',
+        user.username, get_token(request)))
 
 
 def doctor_signup_view(request):
@@ -459,9 +513,9 @@ def reject_patient_view(request, pk):
 @login_required(login_url='adminlogin')
 @user_passes_test(is_admin)
 def admin_discharge_patient_view(request):
-    patients = models.Patient.objects.filter(status=True)
+    discharged = models.PatientDischargeDetails.objects.values_list('patientId', flat=True)
+    patients = models.Patient.objects.filter(status=True).exclude(id__in=discharged)
     return render(request, 'hospital/admin_discharge_patient.html', {'patients': patients})
-
 
 @login_required(login_url='adminlogin')
 @user_passes_test(is_admin)
@@ -536,6 +590,9 @@ def render_to_pdf(template_src, context_dict):
 
 @login_required(login_url='adminlogin')
 def download_pdf_view(request, pk):
+    if not is_admin(request.user) and not models.Patient.objects.filter(id=pk, user_id=request.user.id).exists():
+        return HttpResponse(status=403)
+
     dischargeDetails = models.PatientDischargeDetails.objects.filter(patientId=pk).order_by('-id')[:1]
     mydict = {
         'patientName': dischargeDetails[0].patientName,

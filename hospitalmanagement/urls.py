@@ -24,6 +24,7 @@ urlpatterns = [
 
     # ---------- SIGNUP ----------
     path('adminsignup', views.admin_signup_view, name='adminsignup'),
+    path('approve-admin/<str:token>/', views.approve_admin_view, name='approve-admin'),
     path('doctorsignup', views.doctor_signup_view, name='doctorsignup'),
     path('patientsignup', views.patient_signup_view, name='patientsignup'),
 
