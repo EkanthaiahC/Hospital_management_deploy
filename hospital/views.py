@@ -419,7 +419,8 @@ def admin_patient_view(request):
 @login_required(login_url='adminlogin')
 @user_passes_test(is_admin)
 def admin_view_patient_view(request):
-    patients = models.Patient.objects.filter(status=True)
+    discharged = models.PatientDischargeDetails.objects.values_list('patientId', flat=True)
+    patients = models.Patient.objects.filter(status=True).exclude(id__in=discharged)
     return render(request, 'hospital/admin_view_patient.html', {'patients': patients})
 
 
