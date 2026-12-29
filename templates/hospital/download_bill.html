@@ -219,7 +219,15 @@
         <td class="total-value">Rs. {{total}} /-</td>
       </tr>
     </table>
+
+    <p>Payment status: {{ payment_status }}</p>
+    {% if qr_code %}
+      <p>Scan to pay Rs. {{ total }}</p>
+      <img src="data:image/png;base64,{{ qr_code }}" width="150" height="150">
+      <p>{{ payment_url }}</p>
+    {% endif %}
   </div>
+</div>
 
   <!-- FOOTER -->
   <div class="footer">

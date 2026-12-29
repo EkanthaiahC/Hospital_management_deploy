@@ -2,13 +2,17 @@ import io
 import uuid
 import json
 import os
+import base64
+import logging
 import urllib.request
+import qrcode
+import razorpay
 from django.core import signing
 from django.middleware.csrf import get_token
 from django.utils.html import format_html
 from datetime import datetime, timedelta, date
 
-from django.shortcuts import render, redirect, reverse
+from django.shortcuts import render, redirect, reverse, get_object_or_404
 from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.models import User, Group
 from django.contrib.auth.decorators import login_required, user_passes_test
@@ -19,6 +23,8 @@ from django.core.mail import send_mail
 from django.conf import settings
 from django.template.loader import get_template
 from django.utils.crypto import get_random_string
+from django.views.decorators.csrf import csrf_exempt
+from django.views.decorators.http import require_POST
 from xhtml2pdf import pisa
 
 from . import forms, models
@@ -571,6 +577,65 @@ def discharge_patient_view(request, pk):
 
 
 # ---------------------------------------------------------------------------------
+# ------------------------ PAYMENT (RAZORPAY) -------------------------------------
+# ---------------------------------------------------------------------------------
+
+payment_logger = logging.getLogger(__name__)
+
+
+def get_razorpay_client():
+    return razorpay.Client(auth=(os.environ['RAZORPAY_KEY_ID'],
+                                 os.environ['RAZORPAY_KEY_SECRET']))
+
+
+def get_payment_qr(bill):
+    """Return the payment QR as base64 PNG, or None if it is not available."""
+    if bill.payment_status == 'Paid' or bill.total <= 0:
+        return None
+
+    if not bill.payment_url:
+        try:
+            link = get_razorpay_client().payment_link.create({
+                'amount': int(bill.total * 100),  # paise
+                'currency': 'INR',
+                'reference_id': f'bill-{bill.pk}-{uuid.uuid4().hex[:8]}',
+                'description': f'Hospital bill #{bill.pk}',
+            })
+        except Exception:
+            payment_logger.exception('Could not create payment link')
+            return None
+        bill.payment_url = link['short_url']
+        bill.save(update_fields=['payment_url'])
+
+    buffer = io.BytesIO()
+    qrcode.make(bill.payment_url).save(buffer, format='PNG')
+    return base64.b64encode(buffer.getvalue()).decode()
+
+
+@csrf_exempt
+@require_POST
+def razorpay_webhook_view(request):
+    secret = os.environ.get('RAZORPAY_WEBHOOK_SECRET')
+    if not secret:
+        return HttpResponse(status=503)
+
+    body = request.body.decode()
+    try:
+        get_razorpay_client().utility.verify_webhook_signature(
+            body, request.headers.get('X-Razorpay-Signature', ''), secret)
+    except razorpay.errors.SignatureVerificationError:
+        return HttpResponse(status=400)
+
+    data = json.loads(body)
+    if data.get('event') == 'payment_link.paid':
+        reference = data['payload']['payment_link']['entity'].get('reference_id') or ''
+        parts = reference.split('-')
+        if len(parts) == 3 and parts[0] == 'bill' and parts[1].isdigit():
+            models.PatientDischargeDetails.objects.filter(pk=parts[1]).update(payment_status='Paid')
+    return HttpResponse(status=200)
+
+
+# ---------------------------------------------------------------------------------
 # ------------------------ PDF BILL DOWNLOAD --------------------------------------
 # ---------------------------------------------------------------------------------
 
@@ -593,22 +658,30 @@ def download_pdf_view(request, pk):
     if not is_admin(request.user) and not models.Patient.objects.filter(id=pk, user_id=request.user.id).exists():
         return HttpResponse(status=403)
 
-    dischargeDetails = models.PatientDischargeDetails.objects.filter(patientId=pk).order_by('-id')[:1]
+    bill = models.PatientDischargeDetails.objects.filter(patientId=pk).order_by('-id').first()
+    if bill is None:
+        return HttpResponse('No bill found.', status=404)
+
     mydict = {
-        'patientName': dischargeDetails[0].patientName,
-        'assignedDoctorName': dischargeDetails[0].assignedDoctorName,
-        'address': dischargeDetails[0].address,
-        'mobile': dischargeDetails[0].mobile,
-        'symptoms': dischargeDetails[0].symptoms,
-        'admitDate': dischargeDetails[0].admitDate,
-        'releaseDate': dischargeDetails[0].releaseDate,
-        'daySpent': dischargeDetails[0].daySpent,
-        'medicineCost': dischargeDetails[0].medicineCost,
-        'roomCharge': dischargeDetails[0].roomCharge,
-        'doctorFee': dischargeDetails[0].doctorFee,
-        'OtherCharge': dischargeDetails[0].OtherCharge,
-        'total': dischargeDetails[0].total,
+        'patientName': bill.patientName,
+        'assignedDoctorName': bill.assignedDoctorName,
+        'address': bill.address,
+        'mobile': bill.mobile,
+        'symptoms': bill.symptoms,
+        'admitDate': bill.admitDate,
+        'releaseDate': bill.releaseDate,
+        'daySpent': bill.daySpent,
+        'medicineCost': bill.medicineCost,
+        'roomCharge': bill.roomCharge,
+        'doctorFee': bill.doctorFee,
+        'OtherCharge': bill.OtherCharge,
+        'total': bill.total,
+        'payment_status': bill.payment_status,
+        'payment_url': bill.payment_url,
+        'qr_code': get_payment_qr(bill),
     }
+    # get_payment_qr may have just created the link
+    mydict['payment_url'] = bill.payment_url
     return render_to_pdf('hospital/download_bill.html', mydict)
 
 
@@ -765,7 +838,8 @@ def doctor_delete_appointment_view(request):
 @login_required(login_url='doctorlogin')
 @user_passes_test(is_doctor)
 def delete_appointment_view(request, pk):
-    appointment = models.Appointment.objects.get(id=pk)
+    # a doctor can delete only their own appointments
+    appointment = get_object_or_404(models.Appointment, id=pk, doctorId=request.user.id)
     appointment.delete()
     doctor = models.Doctor.objects.get(user_id=request.user.id)
     appointments = models.Appointment.objects.filter(status=True, doctorId=request.user.id)
@@ -875,6 +949,7 @@ def patient_discharge_view(request):
             'doctorFee': dischargeDetails[0].doctorFee,
             'OtherCharge': dischargeDetails[0].OtherCharge,
             'total': dischargeDetails[0].total,
+            'payment_status': dischargeDetails[0].payment_status,
         }
     else:
         patientDict = {
@@ -912,11 +987,6 @@ def contactus_view(request):
     return render(request, 'hospital/contactus.html', {'form': sub})
 
 # ----- Forgot username -----
-import logging
-from django.contrib.auth.models import User
-from django.core.mail import send_mail
-from django.shortcuts import render
-
 logger = logging.getLogger('django.contrib.auth')
 
 

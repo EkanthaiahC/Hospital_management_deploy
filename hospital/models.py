@@ -78,6 +78,9 @@ class PatientDischargeDetails(models.Model):
     address = models.CharField(max_length=1000)
     mobile = models.CharField(max_length=20, null=True)
     symptoms = models.CharField(max_length=100, null=True)
+    payment_status = models.CharField(max_length=10, default='Pending')
+    payment_url = models.URLField(blank=True)
+    
 
     admitDate = models.DateField()
     releaseDate = models.DateField()
@@ -88,6 +91,7 @@ class PatientDischargeDetails(models.Model):
     doctorFee = models.PositiveIntegerField()
     OtherCharge = models.PositiveIntegerField()
     total = models.PositiveIntegerField()
+    
 
     def __str__(self):
         return f"Discharge Summary: {self.patientName}"
