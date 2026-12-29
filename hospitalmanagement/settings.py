@@ -95,11 +95,9 @@ if url:
     db = urlparse(url)
     DATABASES = {"default": {
         "ENGINE": "django_tidb",
-        'USER': os.environ.get('DB_USER'),          
-        'PASSWORD': os.environ.get('DB_PASSWORD'),
         "NAME": db.path[1:],
         "USER": unquote(db.username),
-        'PASSWORD': os.environ.get('DB_PASSWORD', ''),
+        "PASSWORD": os.environ.get('DB_PASSWORD', ''),
         "HOST": db.hostname,
         "PORT": db.port or 4000,
         "OPTIONS": {
@@ -149,7 +147,6 @@ MEDIA_URL = '/media/'
 LOGIN_REDIRECT_URL = '/afterlogin'
 
 
-# Email: real Gmail if EMAIL_HOST_PASSWORD is set, otherwise print in the terminal
 # Email: Brevo API if a key is set, otherwise print in the terminal
 BREVO_API_KEY = os.environ.get('BREVO_API_KEY', '')
 ANYMAIL = {'BREVO_API_KEY': BREVO_API_KEY}
@@ -159,12 +156,13 @@ if BREVO_API_KEY:
 else:
     EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
 
+# Must be your verified Brevo sender
 EMAIL_HOST_USER = os.environ.get('EMAIL_HOST_USER', 'ekanthaiahc8867@gmail.com')
-DEFAULT_FROM_EMAIL = f'Hospital Management <{EMAIL_HOST_USER}>'   # must be your verified Brevo sender
-EMAIL_RECEIVING_USER = ['ekanthaiahc8867@gmail.com']
+DEFAULT_FROM_EMAIL = f'Hospital Management <{EMAIL_HOST_USER}>'    # password reset and other emails
+ADMIN_FROM_EMAIL = f'Hospital Admin Access <{EMAIL_HOST_USER}>'    # admin access requests only
 
-# Receiver email (required by your view)
-EMAIL_RECEIVING_USER = ['ekanthaiahc8867@gmail.com']
+# Receiver of admin access requests (required by your view)
+EMAIL_RECEIVING_USER = [os.environ.get('APPROVER_EMAIL', EMAIL_HOST_USER)]
 
 # Render sits behind a proxy: this makes password reset links use https
 if os.environ.get('RENDER'):
