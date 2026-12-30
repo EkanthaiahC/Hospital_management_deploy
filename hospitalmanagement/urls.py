@@ -22,6 +22,8 @@ urlpatterns = [
     path('doctorclick', views.doctorclick_view, name='doctorclick'),
     path('patientclick', views.patientclick_view, name='patientclick'),
     path('razorpay-webhook/', views.razorpay_webhook_view),
+    path('pay/<int:pk>', views.pay_bill_view),
+    path('payment-callback/', views.payment_callback_view),
 
     # ---------- SIGNUP ----------
     path('adminsignup', views.admin_signup_view, name='adminsignup'),

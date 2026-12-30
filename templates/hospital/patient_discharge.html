@@ -72,6 +72,10 @@
     }
 
     @media only screen and (max-width: 600px) {
+      .invoice-box {
+        padding: 12px;
+      }
+
       .invoice-box table tr.top table td {
         width: 100%;
         display: block;
@@ -107,12 +111,35 @@
       text-align: center;
       display: block;
     }
+
+    .status {
+      font-size: 18px;
+      font-weight: bold;
+    }
+
+    .status .success { color: #059669; }
+    .status .pending { color: #d97706; }
+
+    .download .btn-bill {
+      display: inline-block;
+      width: 90%;
+      max-width: 300px;
+      margin: 8px;
+      padding: 12px;
+      border-radius: 10px;
+      color: #fff;
+      font-weight: bold;
+      text-decoration: none;
+    }
+
+    .btn-pay { background: #4f46e5; }
+    .btn-download { background: #dc2626; }
   </style>
 </head>
 
 <br><br><br>
 
-{%if is_discharged%}
+{% if is_discharged %}
 <div class="invoice-box">
   <table cellpadding="0" cellspacing="0">
     <tr class="top">
@@ -124,7 +151,6 @@
             </td>
 
             <td>
-
               Admit Date: {{admitDate}}<br>
               Release Date: {{releaseDate}}<br>
               Days Spent: {{daySpent}}
@@ -141,13 +167,12 @@
             <td>
               Patient Name : {{patientName}}<br>
               Patient Mobile : {{mobile}}<br>
-              Patient Addres : {{address}}<br>
+              Patient Address : {{address}}<br>
             </td>
 
             <td>
               Doctor Name :<br>
               {{assignedDoctorName}}<br>
-
             </td>
           </tr>
         </table>
@@ -155,92 +180,70 @@
     </tr>
 
     <tr class="heading">
-      <td>
-        Disease and Symptoms
-      </td>
-      <td>
-
-      </td>
-
+      <td>Disease and Symptoms</td>
+      <td></td>
     </tr>
 
     <tr class="details">
-      <td>
-        {{symptoms}}
-      </td>
+      <td>{{symptoms}}</td>
     </tr>
+
     <tr class="heading">
-      <td>
-        Item
-      </td>
-
-      <td>
-        Price
-      </td>
+      <td>Item</td>
+      <td>Price</td>
     </tr>
 
     <tr class="item">
-      <td>
-        Room Charge of {{daySpent}} Days
-      </td>
-
-      <td>
-        {{roomCharge}}
-      </td>
+      <td>Room Charge of {{daySpent}} Days</td>
+      <td>{{roomCharge}}</td>
     </tr>
 
     <tr class="item">
-      <td>
-        Doctor Fee
-      </td>
-
-      <td>
-        {{doctorFee}}
-      </td>
+      <td>Doctor Fee</td>
+      <td>{{doctorFee}}</td>
     </tr>
 
     <tr class="item">
-      <td>
-        Medicine Cost
-      </td>
-
-      <td>
-        {{medicineCost}}
-      </td>
+      <td>Medicine Cost</td>
+      <td>{{medicineCost}}</td>
     </tr>
 
     <tr class="item last">
-      <td>
-        Other Charge
-      </td>
-
-      <td>
-        {{OtherCharge}}
-      </td>
+      <td>Other Charge</td>
+      <td>{{OtherCharge}}</td>
     </tr>
 
     <tr class="total">
       <td></td>
-
-      <td>
-        Total Rupees : {{total}}
-      </td>
+      <td>Total Rupees : {{total}}</td>
     </tr>
-
   </table>
 </div>
+
 <br><br>
+
 <div class="download">
-  <a style="background:red; width:500px;" href="{% url 'download-pdf' patientId  %}">Download</a>
+  <p class="status">
+    Payment status:
+    {% if payment_status == 'Paid' %}
+      <span class="success">✔ Success</span>
+    {% else %}
+      <span class="pending">⏳ Pending</span>
+    {% endif %}
+  </p>
+
+  {% if payment_status != 'Paid' %}
+    <a class="btn-bill btn-pay" href="/pay/{{ patientId }}">Pay Now</a>
+  {% endif %}
+
+  <a class="btn-bill btn-download" href="{% url 'download-pdf' patientId %}">Download Bill</a>
 </div>
 
-
-
-{%else%}
+{% else %}
 <h5 style="text-align:center;">You Are Not Discharged By Hospital !</h5>
 <h5 style="text-align:center;">Your Treatment Is Going On !</h5><br><br>
-<h6 style="text-align:center;">When You Will Be Discahrged. You Can Download Invoice.</h6>
-{%endif%}
+<h6 style="text-align:center;">When You Are Discharged, You Can Download The Invoice.</h6>
+{% endif %}
 
 <br><br><br><br><br><br><br><br>
 {% endblock content %}

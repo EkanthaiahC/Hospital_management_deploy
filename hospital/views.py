@@ -2,10 +2,8 @@ import io
 import uuid
 import json
 import os
-import base64
 import logging
 import urllib.request
-import qrcode
 import razorpay
 from django.core import signing
 from django.middleware.csrf import get_token
@@ -589,22 +587,56 @@ def get_razorpay_client():
                                  os.environ['RAZORPAY_KEY_SECRET']))
 
 
-def get_payment_qr(bill):
-    upi_id = os.environ.get('UPI_ID')
-    if bill.payment_status == 'Paid' or bill.total <= 0 or not upi_id:
-        return None
+def pay_bill_view(request, pk):
+    if not request.user.is_authenticated:
+        return redirect('patientlogin')
+    if not is_admin(request.user) and not models.Patient.objects.filter(id=pk, user_id=request.user.id).exists():
+        return HttpResponse(status=403)
 
-    link = 'upi://pay?' + urllib.parse.urlencode({
-        'pa': upi_id,
-        'pn': 'Hospital',
-        'am': bill.total,
-        'cu': 'INR',
-        'tn': f'Bill {bill.pk}',
-    }, quote_via=urllib.parse.quote)
+    bill = models.PatientDischargeDetails.objects.filter(patientId=pk).order_by('-id').first()
+    if bill is None:
+        return HttpResponse('No bill found.', status=404)
 
-    buffer = io.BytesIO()
-    qrcode.make(link).save(buffer, format='PNG')
-    return base64.b64encode(buffer.getvalue()).decode()
+    if request.method != 'POST' or bill.payment_status == 'Paid':
+        return render(request, 'hospital/payment.html', {'bill': bill})
+
+    try:
+        link = get_razorpay_client().payment_link.create({
+            'amount': int(bill.total * 100),  # paise
+            'currency': 'INR',
+            'reference_id': f'bill-{bill.pk}-{uuid.uuid4().hex[:8]}',
+            'description': f'Hospital bill #{bill.pk}',
+            'callback_url': request.build_absolute_uri('/payment-callback/'),
+            'callback_method': 'get',
+        })
+    except Exception:
+        payment_logger.exception('Could not create payment link')
+        return render(request, 'hospital/payment.html',
+                      {'bill': bill, 'message': 'Payment is unavailable. Try again later.'})
+    return redirect(link['short_url'])
+
+
+def payment_callback_view(request):
+    p = request.GET
+    try:
+        get_razorpay_client().utility.verify_payment_link_signature({
+            'payment_link_id': p['razorpay_payment_link_id'],
+            'payment_link_reference_id': p['razorpay_payment_link_reference_id'],
+            'payment_link_status': p['razorpay_payment_link_status'],
+            'razorpay_payment_id': p['razorpay_payment_id'],
+            'razorpay_signature': p['razorpay_signature'],
+        })
+    except (KeyError, razorpay.errors.SignatureVerificationError):
+        return HttpResponse('Payment could not be verified.', status=400)
+
+    bill_id = p['razorpay_payment_link_reference_id'].split('-')[1]
+    bill = get_object_or_404(models.PatientDischargeDetails, pk=bill_id)
+    message = 'Payment is still pending.'
+    if p['razorpay_payment_link_status'] == 'paid':
+        bill.payment_status = 'Paid'
+        bill.save(update_fields=['payment_status'])
+        message = 'Thank you! Your payment was successful.'
+    return render(request, 'hospital/payment.html', {'bill': bill, 'message': message})
 
 
 @csrf_exempt
@@ -672,11 +704,7 @@ def download_pdf_view(request, pk):
         'OtherCharge': bill.OtherCharge,
         'total': bill.total,
         'payment_status': bill.payment_status,
-        'payment_url': bill.payment_url,
-        'qr_code': get_payment_qr(bill),
     }
-    # get_payment_qr may have just created the link
-    mydict['payment_url'] = bill.payment_url
     return render_to_pdf('hospital/download_bill.html', mydict)
 
 

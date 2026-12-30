@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bill Payment</title>
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  body { min-height: 100vh; display: grid; place-items: center; padding: 16px;
+         font-family: system-ui, sans-serif; color: #1f2937;
+         background: linear-gradient(135deg, #4f46e5, #06b6d4); }
+  .card { width: 100%; max-width: 420px; background: #fff; border-radius: 20px;
+          overflow: hidden; box-shadow: 0 20px 50px rgba(0,0,0,.25); }
+  header { padding: 28px 24px; text-align: center; color: #fff;
+           background: linear-gradient(135deg, #7c3aed, #db2777); }
+  header.paid { background: linear-gradient(135deg, #059669, #10b981); }
+  .amount { font-size: 2.4rem; font-weight: 700; margin-top: 8px; }
+  .badge { display: inline-block; margin-top: 10px; padding: 6px 16px; border-radius: 99px;
+           font-weight: 600; background: #fef3c7; color: #92400e; }
+  .paid .badge { background: #d1fae5; color: #065f46; }
+  .body { padding: 24px; }
+  .row { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0;
+         border-bottom: 1px dashed #e5e7eb; }
+  .row span:last-child { font-weight: 600; text-align: right; }
+  .msg { margin-top: 16px; padding: 12px; border-radius: 10px; background: #eef2ff; text-align: center; }
+  .btn { display: block; width: 100%; margin-top: 18px; padding: 14px; border: 0; border-radius: 12px;
+         font-size: 1.05rem; font-weight: 700; color: #fff; text-align: center; text-decoration: none;
+         cursor: pointer; background: linear-gradient(135deg, #4f46e5, #7c3aed); }
+  .btn:hover { filter: brightness(1.1); }
+  .btn.alt { background: #0891b2; }
+</style>
+</head>
+<body>
+<main class="card">
+  <header class="{% if bill.payment_status == 'Paid' %}paid{% endif %}">
+    <div>Hospital Bill #{{ bill.pk }}</div>
+    <div class="amount">₹{{ bill.total }}</div>
+    <div class="badge">
+      {% if bill.payment_status == 'Paid' %}✔ Payment Success{% else %}⏳ Payment Pending{% endif %}
+    </div>
+  </header>
+  <div class="body">
+    <div class="row"><span>Patient</span><span>{{ bill.patientName }}</span></div>
+    <div class="row"><span>Doctor</span><span>{{ bill.assignedDoctorName }}</span></div>
+    <div class="row"><span>Room charge</span><span>₹{{ bill.roomCharge }}</span></div>
+    <div class="row"><span>Doctor fee</span><span>₹{{ bill.doctorFee }}</span></div>
+    <div class="row"><span>Medicines</span><span>₹{{ bill.medicineCost }}</span></div>
+    <div class="row"><span>Other</span><span>₹{{ bill.OtherCharge }}</span></div>
+
+    {% if message %}<p class="msg">{{ message }}</p>{% endif %}
+
+    {% if bill.payment_status != 'Paid' %}
+      <form method="post" action="/pay/{{ bill.patientId }}">
+        {% csrf_token %}
+        <button class="btn">Pay Now</button>
+      </form>
+    {% endif %}
+    <a class="btn alt" href="/download-pdf/{{ bill.patientId }}">Download Bill</a>
+  </div>
+</main>
+</body>
+</html>
