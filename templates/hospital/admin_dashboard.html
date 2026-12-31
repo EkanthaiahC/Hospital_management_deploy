@@ -69,6 +69,12 @@
   </div>
 </div>
 
+<div style="text-align:center; margin:20px;">
+  <a href="/delete-discharged/" class="btn btn-danger">Delete Discharged Patients</a>
+</div>
 
+{% if request.user.is_superuser %}
+  <p style="text-align:center;"></p>
+{% endif %}
 
 {% endblock content %}

@@ -4,4 +4,52 @@
 {%include 'hospital/patient_dashboard_cards.html'%}
 <br><br><br><br>
 
+<style>
+.docs{clear:both;padding:16px}
+.docs h3{margin:8px 0 16px;font-weight:600}
+.dgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:20px}
+.dcard{display:flex;align-items:center;gap:16px;padding:20px;background:#fff;border-radius:12px;box-shadow:0 4px 14px rgba(0,0,0,.12);overflow-wrap:anywhere;color:#333}
+.dava{flex:0 0 56px;height:56px;border-radius:50%;background:#337ab7;color:#fff;display:flex;align-items:center;justify-content:center;font-size:22px}
+.dcard small{display:block;color:#666;font-size:14px}
+</style>
+<div class="docs" id="all-doctors">
+  <h3>Our Doctors</h3>
+  <div class="dgrid">
+    {% for d in all_doctors %}
+    <div class="dcard" tabindex="0" role="button" data-name="{{ d.get_name }}" data-department="{{ d.department }}" data-mobile="{{ d.mobile }}" data-address="{{ d.address }}">
+      <div class="dava">{{ d.get_name|first|upper }}</div>
+      <div><b>{{ d.get_name }}</b><small>{{ d.department }}</small><small>{{ d.mobile }}</small></div>
+    </div>
+    {% empty %}
+    <p>No doctors available yet.</p>
+    {% endfor %}
+  </div>
+</div>
+<style id="doc-select">
+.dcard{cursor:pointer;transition:transform .2s,box-shadow .2s}
+.dcard:hover,.dcard:focus-visible{transform:translateY(-3px)}
+.dcard.on{box-shadow:0 0 0 3px #337ab7}
+.pgrid .pcard{background:linear-gradient(120deg,#e00000,#9b0068,#d9480f,#e00000)!important;background-size:300% 300%!important;animation:flow 8s ease infinite}
+.pgrid .pcard:nth-child(3n+2){background-image:linear-gradient(120deg,#4f5904,#0b6b4f,#066a7a,#4f5904)!important}
+.pgrid .pcard:nth-child(3n){background-image:linear-gradient(120deg,#1455f5,#5b21b6,#0369a1,#1455f5)!important}
+@keyframes flow{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+@media(prefers-reduced-motion:reduce){.pgrid .pcard{animation:none}}
+</style>
+<script>
+(function () {
+  var map = {"Doctor Name":"name","Doctor Mobile":"mobile","Doctor Address":"address","Doctor Department":"department"};
+  function pick(e) {
+    var d = e.target.closest(".dcard");
+    if (!d || (e.type === "keydown" && e.key !== "Enter")) return;
+    document.querySelectorAll(".dcard").forEach(function (x) { x.classList.toggle("on", x === d); });
+    document.querySelectorAll(".pcard .pt").forEach(function (t) {
+      var key = map[t.lastElementChild.textContent];
+      if (key) t.firstElementChild.textContent = d.dataset[key] || "-";
+    });
+    document.querySelector(".pgrid").scrollIntoView({behavior:"smooth", block:"start"});
+  }
+  document.addEventListener("click", pick);
+  document.addEventListener("keydown", pick);
+})();
+</script>
 {% endblock content %}

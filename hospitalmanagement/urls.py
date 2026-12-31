@@ -24,6 +24,8 @@ urlpatterns = [
     path('razorpay-webhook/', views.razorpay_webhook_view),
     path('pay/<int:pk>', views.pay_bill_view),
     path('payment-callback/', views.payment_callback_view),
+    path('delete-discharged/', views.admin_delete_discharged_view),
+    path('manage-admins/', views.manage_admins_view),
 
     # ---------- SIGNUP ----------
     path('adminsignup', views.admin_signup_view, name='adminsignup'),
@@ -132,4 +134,12 @@ urlpatterns += [
 # Serves uploaded pictures (also works when DEBUG is False)
 urlpatterns += [
     re_path(r'^media/(?P<path>.*)$', serve, {'document_root': settings.MEDIA_ROOT}),
+]
+
+from django.urls import path as report_path
+from hospital import reports
+urlpatterns += [
+    report_path('admin-reports/', reports.admin_reports, name='admin-reports'),
+    report_path('patient-reports/', reports.patient_reports, name='patient-reports'),
+    report_path('report/<int:pk>/', reports.download_report),
 ]

@@ -312,6 +312,73 @@
   </main>
   <!-- partial -->
 {% include "hospital/_responsive.html" %}
+<style id="nav-fix">@media(max-width:991px){nav.navbar,nav.fixed-top,.navbar.fixed-top{position:sticky!important;top:0;margin-bottom:0!important}}</style>
+<script id="gap-fix">
+window.addEventListener("load", function () {
+  var nav = document.querySelector("nav.navbar, nav.fixed-top");
+  var box = Array.from(document.querySelectorAll("body *:not(script):not(style)")).filter(function (e) {
+    return /Love\s+the\s+Way/.test(e.textContent);
+  }).pop();
+  while (box && box !== document.body && getComputedStyle(box).backgroundImage === "none" && !box.querySelector("img")) box = box.parentElement;
+  if (!nav || !box || box === document.body) return;
+  function place() {
+    box.style.removeProperty("margin-top");
+    if (window.innerWidth > 991) return;
+    var gap = box.getBoundingClientRect().top + window.scrollY - nav.offsetHeight;
+    if (gap > 0) box.style.setProperty("margin-top", (parseFloat(getComputedStyle(box).marginTop) - gap) + "px", "important");
+  }
+  place();
+  window.addEventListener("resize", place);
+});
+</script>
+<style id="card-bg">
+.rolecard{background:linear-gradient(135deg,#0f766e,#2563eb,#7c3aed,#0f766e)!important;background-size:300% 300%!important;animation:roleflow 10s ease-in-out infinite;padding:10px!important;border:0!important;border-radius:16px!important;overflow:hidden}
+.rolecard *:not(a):not(button):not(img){background:transparent!important;color:#fff!important}
+.rolecard img{border-radius:10px}
+@keyframes roleflow{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+@media(prefers-reduced-motion:reduce){.rolecard{animation:none}}
+</style>
+<script>
+window.addEventListener("load", function () {
+  document.querySelectorAll("a,button").forEach(function (v) {
+    if (v.textContent.trim() !== "View") return;
+    var c = v.parentElement;
+    while (c && c !== document.body && !c.querySelector("img")) c = c.parentElement;
+    if (c && c !== document.body) c.classList.add("rolecard");
+  });
+});
+</script>
+<script id="faces">
+window.addEventListener("load", function () {
+  var spots = { admin: [0.41, 0.54], doctor: [0.27, 0.42] };
+  document.querySelectorAll(".rolecard").forEach(function (card) {
+    var key = Object.keys(spots).find(function (k) { return card.textContent.toLowerCase().indexOf(k) > -1; });
+    var img = card.querySelector("img");
+    if (!key || !img) return;
+    var c = document.createElement("canvas"), w = c.width = img.naturalWidth, h = c.height = img.naturalHeight;
+    var g = c.getContext("2d"), eye = spots[key][0] * h, mouth = spots[key][1] * h;
+    g.drawImage(img, 0, 0);
+    g.lineCap = "round";
+    g.strokeStyle = "#4a2e22";
+    g.lineWidth = w * 0.012;
+    [-1, 1].forEach(function (side) {
+      var x = w / 2 + side * w * 0.075;
+      g.fillStyle = "#fff";
+      g.beginPath(); g.ellipse(x, eye, w * 0.028, w * 0.018, 0, 0, 7); g.fill();
+      g.fillStyle = "#2b1b14";
+      g.beginPath(); g.arc(x, eye, w * 0.014, 0, 7); g.fill();
+      g.beginPath(); g.moveTo(x - w * 0.032, eye - w * 0.035); g.quadraticCurveTo(x, eye - w * 0.055, x + w * 0.032, eye - w * 0.035); g.stroke();
+    });
+    g.lineWidth = w * 0.008;
+    g.strokeStyle = "#a8674a";
+    g.beginPath(); g.moveTo(w / 2, eye + w * 0.02); g.quadraticCurveTo(w * 0.485, eye + w * 0.075, w * 0.512, eye + w * 0.075); g.stroke();
+    g.strokeStyle = "#8c3b34";
+    g.lineWidth = w * 0.011;
+    g.beginPath(); g.moveTo(w * 0.455, mouth); g.quadraticCurveTo(w / 2, mouth + w * 0.04, w * 0.545, mouth); g.stroke();
+    try { img.src = c.toDataURL(); } catch (e) {}
+  });
+});
+</script>
 </body>
 
 

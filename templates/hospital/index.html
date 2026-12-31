@@ -74,4 +74,24 @@
   {% include "hospital/admin_doctor_patient_card.html" %}
 </div>
 
-{% endblock content %}
+{% endblock content %}<script id="hero-top">
+(function () {
+  function place() {
+    var h = Array.from(document.querySelectorAll("body *:not(script):not(style)")).filter(function (e) {
+      return e.textContent.indexOf("Love the Way") > -1;
+    }).pop();
+    var nav = document.querySelector("nav, .navbar, header");
+    if (!h || !nav) return;
+    if (getComputedStyle(h).display === "inline") h = h.parentElement;
+    var gap = nav.getBoundingClientRect().height + 24 - (h.getBoundingClientRect().top + window.scrollY);
+    if (gap <= 0) return;
+    var s = getComputedStyle(h);
+    var top = parseFloat(s.top) || 0;
+    if (s.position === "static") { h.style.setProperty("position", "relative", "important"); top = 0; }
+    h.style.setProperty("bottom", "auto", "important");
+    h.style.setProperty("top", (top + gap) + "px", "important");
+  }
+  window.addEventListener("load", function () { setTimeout(place, 1200); });
+  window.addEventListener("resize", place);
+})();
+</script>

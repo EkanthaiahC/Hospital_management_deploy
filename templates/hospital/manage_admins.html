@@ -1,0 +1,27 @@
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Manage Admins</title>
+<style>
+  body { font-family: system-ui, sans-serif; background: #f1f5f9; margin: 0; padding: 16px; }
+  main { max-width: 500px; margin: auto; }
+  h1 { color: #4f46e5; }
+  .card { display: flex; justify-content: space-between; align-items: center; gap: 12px;
+          background: #fff; padding: 16px; margin-bottom: 12px; border-radius: 12px; }
+  .card b { overflow-wrap: anywhere; }
+  button { background: #dc2626; color: #fff; border: 0; border-radius: 8px; padding: 10px 16px; }
+</style>
+<main>
+  <h1>Manage Admins</h1>
+  {% for a in admins %}
+    <div class="card">
+      <b>{{ a.username }}</b>
+      <form method="post" onsubmit="return confirm('Delete this admin permanently?')">
+        {% csrf_token %}
+        <input type="hidden" name="user_id" value="{{ a.pk }}">
+        <button>Delete</button>
+      </form>
+    </div>
+  {% empty %}
+    <p>No other admins.</p>
+  {% endfor %}
+  <style>.dash-btn{display:inline-block;padding:4px 8px;margin-bottom:16px;border:1px solid #6c757d;border-radius:6px;color:#6c757d!important;background:transparent;font:14px/1.5 system-ui,"Segoe UI",Roboto,sans-serif;text-decoration:none!important}.dash-btn:hover{background:#6c757d;color:#fff!important}</style><a href="/admin-dashboard" class="dash-btn">&larr; Dashboard</a>
+</main>

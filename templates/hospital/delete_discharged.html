@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Discharged Patients</title>
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  body { font-family: system-ui, sans-serif; background: #f1f5f9; color: #1f2937; }
+  header { background: linear-gradient(135deg, #4f46e5, #06b6d4); color: #fff; padding: 24px 16px; text-align: center; }
+  header a { display: inline-block; margin-top: 10px; color: #fff; }
+  main { max-width: 900px; margin: auto; padding: 20px 16px; display: grid; gap: 16px;
+         grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); }
+  .card { background: #fff; border-radius: 14px; padding: 18px; box-shadow: 0 4px 14px rgba(0,0,0,.08); }
+  .meta { color: #6b7280; margin: 4px 0 12px; }
+  .badge { display: inline-block; padding: 4px 12px; border-radius: 99px; background: #fef3c7; color: #92400e; }
+  .badge.paid { background: #d1fae5; color: #065f46; }
+  button { width: 100%; margin-top: 14px; padding: 11px; border: 0; border-radius: 10px;
+           background: #dc2626; color: #fff; font-weight: 700; cursor: pointer; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Discharged Patients</h1>
+  <a href="/admin-dashboard">&larr; Dashboard</a>
+</header>
+<main>
+  {% for p in patients %}
+    <div class="card">
+      <h3>{{ p.get_name }}</h3>
+      <div class="meta">ID {{ p.id }} &middot; {{ p.mobile }}</div>
+      <span class="badge {% if p.bill_status == 'Paid' %}paid{% endif %}">Bill: {{ p.bill_status }}</span>
+      <form method="post" onsubmit="return confirm('Delete this patient permanently?')">
+        {% csrf_token %}
+        <input type="hidden" name="patient_id" value="{{ p.id }}">
+        <button>Delete</button>
+      </form>
+    </div>
+  {% empty %}
+    <p>No discharged patients.</p>
+  {% endfor %}
+</main>
+</body>
+</html>

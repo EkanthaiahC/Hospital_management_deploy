@@ -95,3 +95,11 @@ class PatientDischargeDetails(models.Model):
 
     def __str__(self):
         return f"Discharge Summary: {self.patientName}"
+
+
+class PatientReport(models.Model):
+    patient = models.ForeignKey('Patient', on_delete=models.CASCADE)
+    title = models.CharField(max_length=100)
+    filename = models.CharField(max_length=100)
+    data = models.BinaryField()
+    visible = models.BooleanField(default=False)

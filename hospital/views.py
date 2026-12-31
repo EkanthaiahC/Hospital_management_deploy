@@ -890,7 +890,7 @@ def patient_dashboard_view(request):
         'doctorDepartment': doctor.department,
         'admitDate': patient.admitDate,
     }
-    return render(request, 'hospital/patient_dashboard.html', context=mydict)
+    return render(request, 'hospital/patient_dashboard.html', context={**mydict,'all_doctors':models.Doctor.objects.filter(status=True)})
 
 
 @login_required(login_url='patientlogin')
@@ -1028,3 +1028,40 @@ def forgot_username(request):
                 logger.exception('Failed to send username email')
         sent = True  # same message either way, so emails can't be probed
     return render(request, 'hospital/forgot_username.html', {'sent': sent})
+
+from django.utils.html import format_html_join
+
+@login_required(login_url='adminlogin')
+@user_passes_test(is_admin)
+def admin_delete_discharged_view(request):
+    bills = models.PatientDischargeDetails.objects.order_by('id')
+    status = {b.patientId: b.payment_status for b in bills}  # latest bill wins
+    patients = models.Patient.objects.filter(id__in=status)
+
+    if request.method == 'POST':
+        patient = get_object_or_404(patients, pk=request.POST.get('patient_id'))
+        patient.user.delete()
+        return redirect(request.path)
+
+    patients = list(patients)
+    for p in patients:
+        p.bill_status = status[p.id]
+    return render(request, 'hospital/delete_discharged.html', {'patients': patients})
+
+# ----- Owner-only admin delete -----
+import os
+from django.shortcuts import render, redirect, get_object_or_404
+
+@login_required(login_url='/admin/login/')
+def manage_admins_view(request):
+    owner = os.environ.get('OWNER_USERNAME')
+    if not (request.user.is_superuser and request.user.username == owner):
+        return HttpResponse('Only the owner can open this page.', status=403)
+
+    admins = User.objects.filter(groups__name='ADMIN').exclude(pk=request.user.pk)
+
+    if request.method == 'POST':
+        get_object_or_404(admins, pk=request.POST.get('user_id')).delete()
+        return redirect(request.path)
+
+    return render(request, 'hospital/manage_admins.html', {'admins': admins})

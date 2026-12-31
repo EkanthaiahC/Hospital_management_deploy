@@ -176,6 +176,30 @@
     </div>
     <div class="clearfix"> </div>
   </div>
+<script id="card-align">
+window.addEventListener("load", function () {
+  var label = Array.from(document.querySelectorAll("body *")).find(function (e) {
+    return e.children.length === 0 && e.textContent.trim() === "Patient Under You";
+  });
+  if (!label) return;
+  function painted(e) {
+    var c = getComputedStyle(e).backgroundColor;
+    return c !== "rgba(0, 0, 0, 0)" && c !== "transparent";
+  }
+  var card = label;
+  while (card.parentElement && !painted(card)) card = card.parentElement;
+  var col = card;
+  while (col.parentElement && col.parentElement.children.length < 3) col = col.parentElement;
+  var cards = Array.from(col.parentElement.children).map(function (c) {
+    return [c].concat(Array.from(c.querySelectorAll("*"))).find(painted);
+  }).filter(Boolean);
+  var h = Math.max.apply(null, cards.map(function (c) { return c.offsetHeight; }));
+  cards.forEach(function (c) {
+    c.style.boxSizing = "border-box";
+    c.style.minHeight = h + "px";
+  });
+});
+</script>
 </body>
 
 </html>
