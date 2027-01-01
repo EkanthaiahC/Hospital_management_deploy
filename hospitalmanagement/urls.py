@@ -143,3 +143,6 @@ urlpatterns += [
     report_path('patient-reports/', reports.patient_reports, name='patient-reports'),
     report_path('report/<int:pk>/', reports.download_report),
 ]
+import os
+from django.http import HttpResponse
+urlpatterns += [path('version', lambda r: HttpResponse(os.environ.get('RENDER_GIT_COMMIT', 'local')))]
