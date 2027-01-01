@@ -302,6 +302,7 @@ def admin_dashboard_view(request):
         'pendingpatientcount': pendingpatientcount,
         'appointmentcount': appointmentcount,
         'pendingappointmentcount': pendingappointmentcount,
+        'billed': sum(models.PatientDischargeDetails.objects.values_list('total', flat=True)),
     }
     return render(request, 'hospital/admin_dashboard.html', context=mydict)
 

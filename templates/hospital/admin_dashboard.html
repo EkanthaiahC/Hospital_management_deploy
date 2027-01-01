@@ -1,80 +1,73 @@
 {% extends 'hospital/admin_base.html' %}
-{% load static %}
 {% block content %}
-{%include 'hospital/admin_dashboard_cards.html'%}
-<br><br><br><br>
-<div class="container">
-  <div class="row">
-    <div class="panel panel-primary col-md-5" style="margin-left:2%;">
-      <div class="panel-heading" style="text-align:center;">
-        <h6 class="panel-title">Recent Doctors</h6>
-      </div>
-      <table class="table table-hover" id="dev-table">
-        <thead>
-          <tr>
-            <th>Name</th>
-            <th>Department</th>
-            <th>Mobile</th>
-            <th>Status</th>
+<style>
+body{background:#0d0b33}
+.menu{background:#17144a!important}
+main .navbar{background:#17144a!important}
+.ad{padding:8px 16px;color:#fff}
+.ad p{text-align:left;margin:0}
+.ad .muted{color:#a9a6d6;font-size:13px}
+.box{background:#1b1850;border-radius:14px;padding:16px;overflow-wrap:anywhere}
+.row4{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:14px;margin:14px 0}
+.row4 a,.row4 div{border-radius:14px;padding:16px;color:#fff;text-decoration:none}
+.row4 b{display:block;font-size:28px}
+.c1{background:linear-gradient(135deg,#ff3d54,#ff9f1c)}
+.c2{background:linear-gradient(135deg,#0ea5e9,#2563eb)}
+.c3{background:linear-gradient(135deg,#059669,#65a30d)}
+.c4{background:linear-gradient(135deg,#7c3aed,#db2777)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:14px;margin-bottom:14px}
+.pie{width:170px;height:170px;border-radius:50%;margin:12px auto}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin:0 6px 0 12px}
+.scroll{overflow-x:auto;margin-bottom:14px}
+.ad table{width:100%;min-width:420px;color:#fff}
+.ad th,.ad td{padding:10px;border-bottom:1px solid #2d2970;text-align:left}
+</style>
 
-          </tr>
-        </thead>
-        {% for d in doctors %}
-        <tr>
-          <td> {{d.get_name}}</td>
-          <td>{{d.department}}</td>
-          <td>{{d.mobile}}</td>
-          {%if d.status%}
-          <td> <span class="label label-primary">Permanent</span></td>
-          {% else %}
-          <td> <span class="label label-success">On Hold</span></td>
-          {% endif %}
+<div class="ad">
+  <div class="box">
+    <h4 class="mb-0">{{ request.user.get_full_name|default:request.user.username }}</h4>
+    <p class="muted">Admin &middot; {{ request.user.email }}</p>
+  </div>
 
-        </tr>
-        {% endfor %}
-      </table>
+  <div class="row4">
+    <a class="c1" href="/admin-doctor">Doctors<b>{{ doctorcount }}</b>{{ pendingdoctorcount }} pending</a>
+    <a class="c2" href="/admin-patient">Patients<b>{{ patientcount }}</b>{{ pendingpatientcount }} waiting</a>
+    <a class="c3" href="/admin-appointment">Appointments<b>{{ appointmentcount }}</b>{{ pendingappointmentcount }} to approve</a>
+    <div class="c4">Total billed<b>&#8377;{{ billed }}</b>from discharges</div>
+  </div>
+
+  <div class="two">
+    <div class="box">
+      <h6>Statistics</h6>
+      {% with s=doctorcount|add:patientcount|add:appointmentcount dp=doctorcount|add:patientcount %}
+      {% widthratio doctorcount s 100 as a %}{% widthratio dp s 100 as b %}
+      <div class="pie" style="background:{% if s %}conic-gradient(#ff3d54 0 {{ a }}%,#0ea5e9 {{ a }}% {{ b }}%,#65a30d {{ b }}% 100%){% else %}#2d2970{% endif %}"></div>
+      {% endwith %}
+      <p class="muted"><i class="dot" style="background:#ff3d54"></i>Doctors<i class="dot" style="background:#0ea5e9"></i>Patients<i class="dot" style="background:#65a30d"></i>Appointments</p>
     </div>
-
-    <div class="panel panel-primary col-md-5" style="margin-left:5%;">
-      <div class="panel-heading" style="text-align:center;">
-        <h6 class="panel-title">Recent Patient</h6>
-      </div>
-      <table class="table table-hover" id="dev-table">
-        <thead>
-          <tr>
-            <th>Name</th>
-            <th>Symptoms</th>
-            <th>Mobile</th>
-            <th>Address</th>
-            <th>Status</th>
-
-          </tr>
-        </thead>
-        {% for p in patients %}
-        <tr>
-          <td> {{p.get_name}}</td>
-          <td>{{p.symptoms}}</td>
-          <td>{{p.mobile}}</td>
-          <td>{{p.address}}</td>
-          {%if p.status%}
-          <td> <span class="label label-primary">Admitted</span></td>
-          {% else %}
-          <td> <span class="label label-success">On Hold</span></td>
-          {% endif %}
-
-        </tr>
+    <div class="box scroll">
+      <h6>Recent doctors</h6>
+      <table>
+        <tr><th>Name</th><th>Department</th><th>Status</th></tr>
+        {% for d in doctors|slice:":5" %}
+        <tr><td>{{ d.get_name }}</td><td>{{ d.department }}</td><td>{% if d.status %}Permanent{% else %}On hold{% endif %}</td></tr>
+        {% empty %}
+        <tr><td colspan="3">No doctors yet.</td></tr>
         {% endfor %}
       </table>
     </div>
   </div>
+
+  <div class="box scroll">
+    <h6>Recent patients</h6>
+    <table>
+      <tr><th>Name</th><th>Symptoms</th><th>Mobile</th><th>Status</th></tr>
+      {% for p in patients|slice:":5" %}
+      <tr><td>{{ p.get_name }}</td><td>{{ p.symptoms }}</td><td>{{ p.mobile }}</td><td>{% if p.status %}Admitted{% else %}Waiting{% endif %}</td></tr>
+      {% empty %}
+      <tr><td colspan="4">No patients yet.</td></tr>
+      {% endfor %}
+    </table>
+  </div>
 </div>
-
-<div style="text-align:center; margin:20px;">
-  <a href="/delete-discharged/" class="btn btn-danger">Delete Discharged Patients</a>
-</div>
-
-{% if request.user.is_superuser %}
-  <p style="text-align:center;"></p>
-{% endif %}
-
 {% endblock content %}
