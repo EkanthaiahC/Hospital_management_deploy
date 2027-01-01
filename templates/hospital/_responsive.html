@@ -254,3 +254,12 @@ window.addEventListener("load", function () {
   });
 });
 </script>
+
+<style id="dash-nav-fix">
+  .menu ~ main .navbar.fixed-top { position: fixed !important; top: 0; right: 0; left: 240px; width: auto !important; margin: 0 !important; border-radius: 0; }
+  @media (max-width: 900px) { .menu ~ main .navbar.fixed-top { left: 90px; } }
+  @media (max-width: 600px) {
+    .menu ~ main { margin: 0 !important; padding-top: 68px !important; }
+    .menu ~ main .navbar.fixed-top { left: 0; }
+  }
+</style>
