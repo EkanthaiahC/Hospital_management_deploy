@@ -1056,7 +1056,7 @@ from django.shortcuts import render, redirect, get_object_or_404
 def manage_admins_view(request):
     owner = os.environ.get('OWNER_USERNAME')
     if not (request.user.is_superuser and request.user.username == owner):
-        return HttpResponse('Only the owner can open this page.', status=403)
+        return HttpResponse('<a href="/admin-dashboard" style="display:inline-block;padding:4px 8px;margin-bottom:16px;border:1px solid #6c757d;border-radius:6px;color:#6c757d;font:14px/1.5 system-ui,sans-serif;text-decoration:none">&larr; Dashboard</a><p>Only the owner can open this page.</p>', status=403)
 
     admins = User.objects.filter(groups__name='ADMIN').exclude(pk=request.user.pk)
 
