@@ -1,0 +1,18 @@
+{% if role == "admin" %}<style>:root{--bg:#0d0b33;--side:#17144a;--bar:#17144a;--box:#1b1850;--text:#fff;--line:#2d2970;--accent:#7c3aed}</style>{% elif role == "doctor" %}<style>:root{--bg:#f1f2fd;--side:#5b5bf0;--bar:#5b5bf0;--box:#fff;--text:#1f2347;--line:#eef0fb;--accent:#5b5bf0}</style>{% else %}<style>:root{--bg:#f3f6f8;--side:#fff;--bar:#0f766e;--box:#fff;--text:#1f2937;--line:#e5e9ee;--accent:#0f766e}
+html body .menu .avatar{background:#fff!important}
+html body .menu .avatar *{color:#1f2937!important}
+html body .menu ul li a{color:#475569!important}
+html body .menu ul li a.active{background:#d9f1ef!important;color:#0f766e!important}</style>{% endif %}
+<style>
+html body{background:var(--bg)!important;color:var(--text)}
+html body .menu{background:var(--side)!important}
+html body .navbar{background:var(--bar)!important}
+html body .panel,html body .jumbotron,html body .register-form,html body .register-right,html body .card:not(.order-card){background:var(--box)!important;color:var(--text)!important;border:1px solid var(--line)!important;border-radius:16px!important}
+html body .panel-heading{background:transparent!important;color:var(--text)!important;border:0!important}
+html body main h1,html body main h2,html body main h3,html body main h4,html body main h5,html body main h6,html body main label,html body .register-heading{color:var(--text)}
+html body .order-card h2,html body .order-card h6,html body .market-update-block h3,html body .market-update-block h4,html body .market-update-block p{color:#fff}
+html body .table{background:var(--box)!important;color:var(--text)!important}
+html body .table th,html body .table td{background:transparent!important;color:var(--text)!important;border-color:var(--line)!important}
+html body .form-control{background:var(--box)!important;color:var(--text)!important;border:1px solid var(--line)!important}
+html body .btn-primary,html body .btnRegister{background:var(--accent)!important;border-color:var(--accent)!important;color:#fff!important}
+</style>

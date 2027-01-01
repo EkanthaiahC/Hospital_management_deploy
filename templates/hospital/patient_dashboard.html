@@ -1,55 +1,70 @@
 {% extends 'hospital/patient_base.html' %}
-{% load static %}
 {% block content %}
-{%include 'hospital/patient_dashboard_cards.html'%}
-<br><br><br><br>
-
 <style>
-.docs{clear:both;padding:16px}
-.docs h3{margin:8px 0 16px;font-weight:600}
-.dgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:20px}
-.dcard{display:flex;align-items:center;gap:16px;padding:20px;background:#fff;border-radius:12px;box-shadow:0 4px 14px rgba(0,0,0,.12);overflow-wrap:anywhere;color:#333}
-.dava{flex:0 0 56px;height:56px;border-radius:50%;background:#337ab7;color:#fff;display:flex;align-items:center;justify-content:center;font-size:22px}
-.dcard small{display:block;color:#666;font-size:14px}
+body{background:#f3f6f8}
+.menu{background:#fff!important;border-right:1px solid #e5e9ee}
+.menu .avatar{background:#fff!important}
+.menu .avatar *{color:#1f2937!important}
+.menu ul li a{color:#475569!important}
+.menu ul li a:hover{background:#eef6f6!important}
+.menu ul li a.active,.menu ul li a.active:hover{background:#d9f1ef!important;color:#0f766e!important;box-shadow:none!important}
+main .navbar{background:#0f766e!important}
+.pd{padding:8px 16px;color:#1f2937}
+.pd h2{font-weight:600;margin:0}
+.pd p{text-align:left;margin:0}
+.pd .muted{color:#64748b;font-size:14px}
+.grid{display:grid;gap:16px;margin-top:20px}
+.stats{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.two{grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+.docs{grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr))}
+.box{background:#fff;border-radius:16px;padding:18px;overflow-wrap:anywhere}
+.box b{display:block;font-size:18px}
+.hero{background:linear-gradient(135deg,#0f766e,#14b8a6);color:#fff}
+.hero .muted{color:#d9f1ef}
+.pd a.pill{display:inline-block;margin:14px 8px 0 0;padding:8px 18px;border-radius:20px;background:#111827;color:#fff;text-decoration:none}
+.ava{width:56px;height:56px;border-radius:50%;background:#d9f1ef;color:#0f766e;display:flex;align-items:center;justify-content:center;font-size:22px;margin-bottom:12px}
 </style>
-<div class="docs" id="all-doctors">
-  <h3>Our Doctors</h3>
-  <div class="dgrid">
+
+<div class="pd">
+  <h2>Welcome, {{ patient.user.first_name }}</h2>
+  <p class="muted">Here is your health summary.</p>
+
+  <div class="grid stats">
+    <div class="box"><span class="muted">Symptoms</span><b>{{ symptoms }}</b></div>
+    <div class="box"><span class="muted">Department</span><b>{{ doctorDepartment }}</b></div>
+    <div class="box"><span class="muted">Admit date</span><b>{{ admitDate|date:"d M Y" }}</b></div>
+    <div class="box"><span class="muted">Doctors available</span><b>{{ all_doctors|length }}</b></div>
+  </div>
+
+  <div class="grid two">
+    <div class="box hero">
+      <span class="muted">Your doctor</span>
+      <b>{{ doctorName }}</b>
+      <p>{{ doctorDepartment }}</p>
+      <p class="muted">{{ doctorMobile }} &middot; {{ doctorAddress }}</p>
+      <a class="pill" href="/patient-book-appointment">Book a visit</a>
+      <a class="pill" href="tel:{{ doctorMobile }}">Call</a>
+    </div>
+    <div class="box">
+      <b>Quick links</b>
+      <a class="pill" href="/patient-view-appointment">My appointments</a>
+      <a class="pill" href="/patient-reports/">My reports</a>
+      <a class="pill" href="/patient-discharge">Discharge</a>
+    </div>
+  </div>
+
+  <h5 class="mt-4">Our doctors</h5>
+  <div class="grid docs">
     {% for d in all_doctors %}
-    <div class="dcard" tabindex="0" role="button" data-name="{{ d.get_name }}" data-department="{{ d.department }}" data-mobile="{{ d.mobile }}" data-address="{{ d.address }}">
-      <div class="dava">{{ d.get_name|first|upper }}</div>
-      <div><b>{{ d.get_name }}</b><small>{{ d.department }}</small><small>{{ d.mobile }}</small></div>
+    <div class="box">
+      <div class="ava">{{ d.user.first_name|first|upper }}</div>
+      <b>{{ d.get_name }}</b>
+      <p class="muted">{{ d.department }}</p>
+      <p class="muted">{{ d.mobile }}</p>
     </div>
     {% empty %}
     <p>No doctors available yet.</p>
     {% endfor %}
   </div>
 </div>
-<style id="doc-select">
-.dcard{cursor:pointer;transition:transform .2s,box-shadow .2s}
-.dcard:hover,.dcard:focus-visible{transform:translateY(-3px)}
-.dcard.on{box-shadow:0 0 0 3px #337ab7}
-.pgrid .pcard{background:linear-gradient(120deg,#e00000,#9b0068,#d9480f,#e00000)!important;background-size:300% 300%!important;animation:flow 8s ease infinite}
-.pgrid .pcard:nth-child(3n+2){background-image:linear-gradient(120deg,#4f5904,#0b6b4f,#066a7a,#4f5904)!important}
-.pgrid .pcard:nth-child(3n){background-image:linear-gradient(120deg,#1455f5,#5b21b6,#0369a1,#1455f5)!important}
-@keyframes flow{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
-@media(prefers-reduced-motion:reduce){.pgrid .pcard{animation:none}}
-</style>
-<script>
-(function () {
-  var map = {"Doctor Name":"name","Doctor Mobile":"mobile","Doctor Address":"address","Doctor Department":"department"};
-  function pick(e) {
-    var d = e.target.closest(".dcard");
-    if (!d || (e.type === "keydown" && e.key !== "Enter")) return;
-    document.querySelectorAll(".dcard").forEach(function (x) { x.classList.toggle("on", x === d); });
-    document.querySelectorAll(".pcard .pt").forEach(function (t) {
-      var key = map[t.lastElementChild.textContent];
-      if (key) t.firstElementChild.textContent = d.dataset[key] || "-";
-    });
-    document.querySelector(".pgrid").scrollIntoView({behavior:"smooth", block:"start"});
-  }
-  document.addEventListener("click", pick);
-  document.addEventListener("keydown", pick);
-})();
-</script>
 {% endblock content %}
