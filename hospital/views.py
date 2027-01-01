@@ -787,6 +787,7 @@ def doctor_dashboard_view(request):
         'patientcount': patientcount,
         'appointmentcount': appointmentcount,
         'patientdischarged': patientdischarged,
+        'appointment_list': models.Appointment.objects.filter(status=True, doctorId=request.user.id).order_by('-id'),
         'appointments': appointments,
         'doctor': models.Doctor.objects.get(user_id=request.user.id),
     }

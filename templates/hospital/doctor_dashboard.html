@@ -1,38 +1,55 @@
 {% extends 'hospital/doctor_base.html' %}
-{% load static %}
 {% block content %}
-{%include 'hospital/doctor_dashboard_cards.html'%}
-<br><br><br><br>
-<div class="container">
-  <div class="row">
-    <div class="panel panel-primary" style="margin-left:15%;">
-      <div class="panel-heading" style="text-align:center;">
-        <h6 class="panel-title">Recent Appointments For You</h6>
-      </div>
-      <table class="table table-hover" id="dev-table">
-        <thead>
-          <tr>
-            <th>Patient Name</th>
-            <th>Picture</th>
-            <th>Description</th>
-            <th>Mobile</th>
-            <th>Address</th>
-            <th>Date</th>
-          </tr>
-        </thead>
-        {% for a,p in appointments %}
-        <tr>
-          <td>{{a.patientName}}</td>
-          <td> <img src="{{ p.profile_pic.url }}" alt="Profile Pic" height="40px" width="40px" /></td>
-          <td>{{a.description}}</td>
-          <td>{{p.mobile}}</td>
-          <td>{{p.address}}</td>
-          <td>{{a.appointmentDate}}</td>
-        </tr>
-        {% endfor %}
-      </table>
-    </div>
+<style>
+body{background:#f1f2fd}
+.menu{background:#5b5bf0!important}
+main .navbar{background:#5b5bf0!important}
+.dd{padding:8px 16px;color:#1f2347}
+.dd p{text-align:left;margin:0}
+.dd .muted{color:#6b7090;font-size:14px}
+.box{background:#fff;border-radius:18px;padding:18px;box-shadow:0 6px 18px rgba(91,91,240,.08);margin-bottom:16px}
+.hello h3{font-weight:700;margin:0}
+.hello span{color:#f59e0b}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:16px}
+.stats .box b{display:block;font-size:30px}
+.stats .first{background:#5b5bf0;color:#fff}
+.stats .first .muted{color:#e0e1ff}
+.bar{height:12px;border-radius:8px;background:#5b5bf0;min-width:6px;margin:4px 0 12px}
+.scroll{overflow-x:auto}
+.dd table{width:100%;min-width:420px}
+.dd th,.dd td{padding:10px;border-bottom:1px solid #eef0fb;text-align:left}
+</style>
+
+<div class="dd">
+  <div class="box hello">
+    <h3>Welcome, <span>{% with n=request.user.first_name|slice:":3"|lower %}{% if n != "dr." and n != "dr " %}Dr. {% endif %}{% endwith %}{{ request.user.first_name }}</span></h3>
+    <p class="muted">{{ doctor.department }} &middot; Have a nice day at work.</p>
+  </div>
+
+  <div class="stats">
+    <div class="box first"><span class="muted">My patients</span><b>{{ patientcount }}</b></div>
+    <div class="box"><span class="muted">Appointments</span><b>{{ appointmentcount }}</b></div>
+    <div class="box"><span class="muted">Discharged</span><b>{{ patientdischarged }}</b></div>
+  </div>
+
+  <div class="box">
+    <h5>Overview</h5>
+    {% widthratio 1 1 patientcount as a %}
+    <p class="muted">Patients</p><div class="bar" style="width:{% widthratio patientcount patientcount|add:appointmentcount|add:patientdischarged 100 %}%"></div>
+    <p class="muted">Appointments</p><div class="bar" style="width:{% widthratio appointmentcount patientcount|add:appointmentcount|add:patientdischarged 100 %}%;background:#f59e0b"></div>
+    <p class="muted">Discharged</p><div class="bar" style="width:{% widthratio patientdischarged patientcount|add:appointmentcount|add:patientdischarged 100 %}%;background:#22c1c3"></div>
+  </div>
+
+  <div class="box scroll">
+    <h5>My appointments</h5>
+    <table>
+      <tr><th>Patient</th><th>Description</th><th>Date</th></tr>
+      {% for a in appointment_list %}
+      <tr><td>{{ a.patientName }}</td><td>{{ a.description }}</td><td>{{ a.appointmentDate|date:"d M Y" }}</td></tr>
+      {% empty %}
+      <tr><td colspan="3">No appointments yet.</td></tr>
+      {% endfor %}
+    </table>
   </div>
 </div>
-
 {% endblock content %}
